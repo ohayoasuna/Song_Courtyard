@@ -1,98 +1,255 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松涧山居 · 宋式庭院</title>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松涧山居 · 宋式庭院 V2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#302e24;font-family:STSong,SimSun,serif}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header{position:fixed;top:5%;left:4%;writing-mode:vertical-rl;text-shadow:0 0 9px #fff,0 0 24px #fff;pointer-events:none}b{font-size:clamp(25px,3vw,44px);letter-spacing:.18em;font-weight:500}small{letter-spacing:5px;margin:4px 9px;font-size:14px}i{background:#9a392b;color:#fff7da;font:14px SimSun;padding:5px 2px;letter-spacing:2px;text-shadow:none;align-self:start}nav,aside{position:fixed;display:flex;background:#faf6e9eb;border:1px solid #fff8;box-shadow:0 5px 25px #17191026;padding:5px;border-radius:5px}nav{bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center}aside{right:3%;top:5%}button{font:16px SimSun,serif;padding:11px 18px;color:inherit;border:0;background:none;cursor:pointer;border-radius:3px}button:hover{background:#dedaca}button.on{background:#364d43;color:#fff8df}footer{position:fixed;bottom:1.6%;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #000;font:12px sans-serif;letter-spacing:2px;pointer-events:none}@media(max-width:760px){button{font-size:14px;padding:9px}footer{letter-spacing:0}}
-</style><header><b>松涧山居</b><small>宋式庭院 · 秋日</small><i>山水</i></header><aside><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><footer>拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</footer>
+</style><header><b>松涧山居</b><small>宋式庭院 · 秋日 Ⅱ</small><i>山水</i></header><aside><button id="resetView">复位</button><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><footer>拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</footer>
 <script>THREELIB</script><script>
 const T=THREE,S=new T.Scene,C=new T.PerspectiveCamera(47,1,.08,260),R=new T.WebGLRenderer({antialias:true}),V=(...a)=>new T.Vector3(...a),pi=Math.PI,{cos,sin,abs}=Math;
 document.body.append(R.domElement);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 let seed=444,rand=()=> (seed=seed*16807%2147483647)/2147483647,r=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)];
-let sun=new T.DirectionalLight(0xffe4bb,1.5),ambient=new T.HemisphereLight(0xfff8ee,0xc1ad96,1.18);
+let sun=new T.DirectionalLight(0xffe5c5,1.09),ambient=new T.HemisphereLight(0xfff7ed,0xbab1a4,.91);
 S.add(sun,ambient);sun.position.set(-24,32,17);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:.1,far:94});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
-S.background=new T.Color(0xf7efdb);S.fog=new T.FogExp2(0xf3efdf,.018);
+S.background=new T.Color(0xf7efdb);S.fog=new T.FogExp2(0xe7e4d6,.017);
 let batch=new Map(),cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(.5,.5,1,12),rock=new T.DodecahedronGeometry(1),leaf=new T.IcosahedronGeometry(1),dot=new T.Object3D(),mat=new T.MeshStandardMaterial({roughness:.94,flatShading:true}),Y=V(0,1,0);
 function put(g,c,x,y,z,w,h,d,rot=0){dot.position.set(x,y,z);dot.scale.set(w,h,d);if(typeof rot=='number')dot.rotation.set(0,rot,0);else dot.quaternion.copy(rot);dot.updateMatrix();if(!batch.has(g))batch.set(g,[]);batch.get(g).push([dot.matrix.clone(),new T.Color(c)])}
 function box(...a){put(cube,...a)}
 function line(a,b,w,c,g=pole){let u=V(...a),v=V(...b).sub(u),l=v.length();if(l<.0001)return;put(g,c,...u.addScaledVector(v,.5).toArray(),w,l,w,new T.Quaternion().setFromUnitVectors(Y,v.normalize()))}
 function mesh(p,idx,c){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));g.setIndex(idx);g.computeVertexNormals();let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,side:T.DoubleSide}));m.receiveShadow=m.castShadow=true;S.add(m);return m}
-const timber=0x693625,dark=0x40271c,red=0x88432b,stone=0xaaa394,tile=0x394044,cream=0xf3dfb2,slate=0x515555;
+const timber=0x693625,dark=0x40271c,red=0x88432b,stone=0x9e998b,tile=0x394044,cream=0xf3dfb2,slate=0x515555;
+// V2 · 木构、屋面和装修
+const grain=new Uint8Array(256*256*4);
+for(let i=0;i<grain.length;i+=4){let a=rand()*255;grain.set([a,a,a,255],i)}
+let noiseMap=new T.DataTexture(grain,256,256);noiseMap.wrapS=noiseMap.wrapT=T.RepeatWrapping;noiseMap.magFilter=T.LinearFilter;noiseMap.minFilter=T.LinearMipMapLinearFilter;noiseMap.generateMipmaps=noiseMap.needsUpdate=true;
+function finish(m){
+m.onBeforeCompile=s=>{
+s.uniforms.grain={value:noiseMap};
+s.vertexShader='varying vec3 worldP;\n'+s.vertexShader.replace('#include <project_vertex>',`
+vec4 wp=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+wp=instanceMatrix*wp;
+#endif
+worldP=(modelMatrix*wp).xyz;
+#include <project_vertex>`);
+s.fragmentShader='uniform sampler2D grain; varying vec3 worldP;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+#include <color_fragment>
+vec2 g=worldP.xz+worldP.y*vec2(.53,.91);
+float wood=step(diffuseColor.g*1.65,diffuseColor.r);
+vec2 b=mix(g,vec2(worldP.x+worldP.z,.036*worldP.y),wood);
+float n=texture2D(grain,b*.017).r*.33+texture2D(grain,b*.15).r*.39+texture2D(grain,b*.73).r*.28;
+diffuseColor.rgb*=.76+.46*n;
+`)};
+return m}
+finish(mat);mat.flatShading=false;
+const beam=0x754534,ochre=0x936044,ink=0x343a39,ash=0x777970;
+function curveBody(points,segments=22){return new T.LatheGeometry(points.map(([x,y])=>new T.Vector2(x,y)),segments)}
+const shaft=curveBody([[.48,0],[.51,.08],[.5,.45],[.47,.84],[.43,1]]),foot=curveBody([[.54,0],[.54,.27],[.46,.33],[.45,.48],[.51,.61],[.49,.77],[.38,.94],[.37,1]]);
 function roof(x,y,z,w,d,h,flip=false){
-let A=w/2,B=d/2,L=Math.max(0,A-B*.87),P=(u,v,t)=>[x+(flip?v:u),y+t,z+(flip?u:v)];
+let A=w/2,B=d/2,L=Math.max(0,A-B),P=(a,b,c)=>[x+(flip?b:a),y+c,z+(flip?a:b)];
 for(let k=0;k<4;k++){
-let side=k%2,s=k<2?1:-1,n=Math.ceil((side?B:A)*11),p=[],f=[];
-function pt(u,v){let a=(L+(A-L)*v)*u,b=B*v,t=h*((1-v)*(.68+.32*(1-v))+.135*v**3*u**4);if(side){a=s*(L+(A-L)*v);b=B*v*u}else b*=s;return P(a,b,t)}
-for(let i=0;i<=n;i++){let u=2*i/n-1;
-for(let j=0;j<=10;j++){let a=pt(u,j/10),q=p.length;p.push(a);if(i&&j)f.push(q,q-1,q-12,q,q-12,q-11);if(j)line(p[q-1],a,i==0||i==n?.145:.064,i==0||i==n?slate:0x495054);if(j==10&&i){let b=p[q-11];for(let l=0;l<2;l++)line([a[0],a[1]-.08-l*.12,a[2]],[b[0],b[1]-.08-l*.12,b[2]],.155,l?dark:tile,cube);put(pole,slate,...a,.115,.12,.115)}}}
-mesh(p,f,tile)}
-line(P(-L-.14,0,h+.08),P(L+.14,0,h+.08),.23,slate,cube);
-for(let s of [-1,1]){line(P(s*L,0,h+.12),P(s*(L+.24),0,h+.45),.16,tile,cube);line(P(s*(L+.24),0,h+.45),P(s*(L+.13),0,h+.53),.1,tile)}
+let side=k%2,s=k<2?1:-1,n=Math.ceil((side?B:A)*9),p=[],f=[];
+function pt(u,v,off=0){
+let a=(L+B*v)*u,b=B*v,t=h*((1-v)*(.58+.42*(1-v))+.142*v**3*abs(u)**4);
+if(side){a=s*(L+B*v);b*=u}else b*=s;
+let e=1+.025*v**3*abs(u)**5;
+return P(a*e,b*e,t+off)}
+for(let i=0;i<=n;i++){let u=2*i/n-1,col=pick([0x484e4d,0x545957,0x454b4b]);
+for(let j=0;j<=8;j++){let a=pt(u,j/8),q=p.length;p.push(a);
+if(i&&j)f.push(q,q-1,q-10,q,q-10,q-9);
+if(j&&i<n){let edge=i==0;
+line(p[q-1],a,edge?.172:.081,edge?ink:col);
+if(edge)line(pt(u,(j-1)/8,-.16),pt(u,j/8,-.16),.218,beam,cube);
+if(j>=6&&i%2==0)line(pt(u,(j-1)/8,-.177),pt(u,j/8,-.177),.106,ochre,cube);
+if(j>2&&!edge){let end=pt(u,j/8,.004);line(pt(u,j/8-.012,.004),end,.092,slate)}
+}
+if(j==8&&i){let ua=u-2/n;for(let [o,W,c] of [[-.048,.092,tile],[-.13,.083,beam],[-.22,.065,dark]])line(pt(ua,1,o),pt(u,1,o),W,c,cube);
+let b=pt(u,1.018,-.011);line(a,b,.116,ink);line(b,pt(u,1.022,-.011),.082,ash);
+line(pt(ua,1,-.153),pt(u,1,-.153),.123,timber,cube)
+}}}
+let clay=finish(mesh(p,f,tile).material);let grainShader=clay.onBeforeCompile;clay.onBeforeCompile=s=>{grainShader(s);s.uniforms.roofAxis={value:side!==Number(flip)?V(1,0,-x):V(0,1,-z)};s.fragmentShader="uniform vec3 roofAxis;"+s.fragmentShader.replace("diffuseColor.rgb*=.76",`float rowDist=abs(fract(dot(vec3(worldP.xz,1.),roofAxis)*3.2)-.5);float aa=fwidth(rowDist);diffuseColor.rgb*=1.-.26*(1.-smoothstep(.005,.035+aa,rowDist))*(1.-smoothstep(.07,.32,aa));diffuseColor.rgb*=.76`)};clay.customProgramCacheKey=()=>"roofRowsV2"}
+if(L>.1){for(let [v,b,c] of [[0,.26,tile],[.14,.174,slate],[.24,.095,ink]])line(P(-L-.08,0,h+v),P(L+.08,0,h+v),b,c,cube);
+for(let s of [-1,1])for(let j=0;j<6;j++)line(P(s*(L+j*.045),0,h+.14+.01*j*j),P(s*(L+(j+1)*.045),0,h+.14+.01*(j+1)**2),.22-j*.023,ink,cube)}
+else put(foot,slate,x,y+h-.09,z,.47,.34,.47)
+}
+function bracket(X,Y0,Z,s,small=false){
+let a=small?.75:1;box(timber,X,Y0-.82,Z,.41*a,.21,.39);
+for(let j=0;j<2;j++){
+let y=Y0-.672+j*.265,b=Z+s*(.12+j*.31),w=(.36+j*.20)*a;
+box(beam,X,y,b,.155,.154,.84+j*.23);
+box(ochre,X,y+.018,b,.93*w*2,.118,.166);
+for(let k of [-1,1]){
+line([X+k*w*.47,y-.05,b],[X+k*w,y+.064,b],.115,beam,cube);
+box(timber,X+k*w,y+.136,b,.18,.132,.204)}
+box(ochre,X,y+.116,b+s*.32,.202,.162,.214)}
+}
+function panel(X,Z,s,W,H,B){
+let h=H-.99,mid=B+h*.617;
+box(dark,X,B+h/2,Z,W,h,.115);
+for(let j=0;j<4;j++){
+let w=W/4,a=X+w*(j-1.5);
+box(0xd2bd93,a,mid,Z+s*.066,w-.084,h*.631,.029);
+box(beam,a,B+h*.149,Z+s*.07,w-.094,h*.207,.04);
+for(let k of [-1,1]){box(timber,a+k*(w/2-.024),B+h/2,Z+s*.093,.048,h,.064);box(ochre,a+k*(w/2-.066),B+h*.15,Z+s*.099,.021,h*.196,.016)}
+for(let k=-2;k<=2;k++)box(beam,a+k*(w-.097)/6,mid,Z+s*.096,.023,h*.634,.036);
+for(let k of [.025,.276,.317,.958])box(timber,a,B+k*h,Z+s*.098,w,.067,.05);
+for(let k of [.41,.837])box(beam,a,B+k*h,Z+s*.106,w-.06,.026,.037);
+if(j==1||j==2)put(rock,0xb08a51,a+(j==1?1:-1)*(w*.5-.062),B+h*.35,Z+s*.135,.037,.047,.023)
+}}
+function steps(x,z,s,base,w){
+let count=Math.ceil((base-.35)/.16);
+for(let j=0;j<count;j++){let H=(base-.35)*(count-j)/count;
+box(stone,x,.315+H/2,z+s*(.18+.36*j),w,H+.07,.36);
+box(0xb2ac9b,x,.337+H,z+s*(.195+.36*j),w+.032,.034,.375)}
 }
 function hall(x,z,w,d,H,n,type=0,base=.88){
 let y=base+H,open=type==1,gate=type==2;
-box(stone,x,(base+.12)/2,z,w+1.45,base-.12,d+1.45);box(0xcac0a9,x,base-.08,z,w+1.7,.16,d+1.7);
-for(let i=0;i<4;i++)box(stone,x,base-.12-i*.135,z+d/2+1+i*.34,Math.min(w,4.2),.19,.36);
+box(ash,x,base/2-.18,z,w+1.37,base+.12,d+1.37);
+box(stone,x,base-.11,z,w+1.62,.145,d+1.62);box(0xbeb4a0,x,base-.023,z,w+1.7,.046,d+1.7);
+steps(x,z+d/2+.85,1,base,Math.min(w,4.2));if(gate)steps(x,z-d/2-.85,-1,base,3.45);
 for(let s of [-1,1]){
-for(let j=0;j<3;j++){box([dark,red,timber][j],x,y-.48+j*.21,z+s*d/2,w+.6+j*.55,.19,.22);box(timber,x+s*w/2,y-.48+j*.21,z,.23,.18,d+.6+j*.55)}
-for(let i=0;i<=n;i++){let X=x-w/2+i*w/n,Z=z+s*d/2;
-put(pole,red,X,base+H/2,Z,.29,H,.29);put(pole,stone,X,base+.11,Z,.45,.22,.45);
-for(let j=0;j<3;j++){box(j==1?red:timber,X,y-.68+j*.21,Z,.47+j*.4,.17,.46+j*.42);for(let a of [-1,1])box(dark,X+a*(.17+j*.19),y-.58+j*.21,Z,.17,.14,.46+j*.22)}
-if(i<n&&!open&&!(gate&&i==1)){let W=w/n,U=X+W/2,B=Z-s*.67;
-box(timber,U,base+(H-.38)/2,B,W,H-.38,.13);
-for(let l=0;l<4;l++){let a=U+W*(l/4-.375);box(cream,a,base+H*.55,B+s*.077,W/4-.1,H*.55,.04);box(red,a,base+.42,B+s*.079,W/4-.14,.63,.05);for(let m=-1;m<=1;m++)box(timber,a+m*W/18,base+H*.55,B+s*.11,.034,H*.56,.04)}
-for(let m of [.31,.36,.68,.73,.78])box(timber,U,base+H*m,B+s*.115,W,.045,.042)
-}}
-if(!open){box(0xe1d6bf,x+s*(w/2-.18),base+H/2,z,.16,H,d-1.3);for(let i=-1;i<=1;i++)box(timber,x+s*(w/2-.07),base+H/2,z+i*(d/2-.65),.15,H,.18)}
+let Z=z+s*d/2;
+for(let [v,o,b,c] of [[-.98,0,.226,timber],[-.85,0,.08,ochre],[-.26,.66,.163,beam],[-.13,.83,.129,dark]]){
+box(c,x,y+v,Z+s*o,w+2*o+.3,b,.193);box(c,x+s*(w/2+o),y+v,z,.191,b,d+2*o+.26)}
+for(let i=0;i<=n;i++){let X=x-w/2+i*w/n,D=H*.082;
+put(foot,stone,X,base,Z,D*1.72,.24,D*1.72);
+put(shaft,beam,X,base+.21,Z,D,H-1.02,D);
+bracket(X,y,Z,s);
+if(i<n){let U=X+w/n/2; if(w/n>2.2)bracket(U,y,Z,s,true);
+if(!open&&!(gate&&i==1))panel(U,Z-s*.52,s,w/n,H,base)}
 }
-box(dark,x,y-.095,z,w+1.96,.15,d+1.96);roof(x,y,z,w+3.1,d+3.1,H*.64)
+if(!open){box(0xd2c9b4,x+s*(w/2-.14),base+(H-.77)/2,z,.16,H-.77,d-1.02);
+for(let i=-1;i<=1;i++)box(timber,x+s*(w/2-.065),base+(H-.77)/2,z+i*(d/2-.52),.15,H-.77,.155)}
+else for(let i of [-1,1])box(beam,x+s*w/2,y-.6,z+i*(d/2-.16),.21,.59,.33)
 }
-hall(0,-10.5,15,6,4.25,5);hall(-14,-3,6,4,3.25,2,1);hall(13,-9,7,4,3.45,3);hall(0,15,8,3.6,3.1,3,2,.64);hall(12,5,4,4,3.15,2,1);
-function wall(x,z,l,f){box(0xe5deca,x,1.45,z,f?.32:l,2.32,f?l:.32);box(slate,x,.52,z,f?.4:l,.43,f?l:.4);for(let i=0;i<3;i++)box(tile,x,2.63+i*.09,z,f?.74-i*.19:l,.095,f?l:.74-i*.19)}
-for(let s of [-1,1]){wall(s*20,0,32,true);wall(s*12.25,15.5,15.5)}wall(0,-16,40);
-for(let s of [-1,1]){let x=s*17.7;box(stone,x,.48,6.2,2.3,.38,13);for(let i=0;i<6;i++)for(let a of [-1,1]){put(pole,timber,x+a*.93,1.88,i*2.5,.17,2.5,.17);box(timber,x+a*.93,2.98,6.2,.17,.22,13.4)}roof(x,3.21,6.2,14.3,3.55,.89,true)}
-function bank(a,k=1){let t=k*(1+.075*sin(3*a)+.048*cos(7*a));return [10.5*cos(a)*t,2.4+6.5*sin(a)*t]}
+for(let j=0;j<=n;j++)box(beam,x-w/2+j*w/n,y-.37,z,.143,.248,d+1.59);
+box(dark,x,y-.076,z,w+1.9,.148,d+1.9);roof(x,y,z,w+2.84,d+2.84,Math.min((d+2.84)*.284,H*.613))
+}
+hall(0,-10.5,15,6,4.25,5);hall(-14,-3,6,4,3.25,2,1);hall(14.57,-9,6.78,4,3.45,3);hall(0,15,8,3.6,3.1,3,2,.64);hall(12,5,4,4,3.15,2,1);
+function wall(x,z,l,f){box(0xccc6b3,x,1.45,z,f?.32:l,2.32,f?l:.32);box(slate,x,.52,z,f?.4:l,.43,f?l:.4);for(let i=0;i<3;i++)box(tile,x,2.63+i*.09,z,f?.74-i*.19:l,.095,f?l:.74-i*.19)}
+for(let s of [-1,1]){wall(s*20,0,32,true);wall(s*11.99,15.5,16.02)}wall(0,-16,40);
+// 廊、驳岸与桥
+for(let s of [-1,1]){
+let x=s*17.7;box(ash,x,.48,7.35,2.32,.38,11);
+for(let i=0;i<6;i++)for(let a of [-1,1]){
+let X=x+a*.93,Z=2.1+i*2.08;
+put(shaft,beam,X,.74,Z,.196,2.27,.196);put(foot,stone,X,.67,Z,.36,.14,.36);
+box(beam,X,2.86,Z,.21,.2,.49);box(ochre,X,3.026,Z,.55,.15,.27);
+if(!i)box(timber,X,2.989,7.32,.15,.172,11.37);
+if(a>0)box(beam,x,3.043,Z,2.85,.162,.16)}
+steps(x,1.85,-1,.67,1.86);steps(x,12.85,1,.67,1.86);roof(x,3.21,7.35,12.55,3.53,.89,true)}
+function bank(a,k=1){let t=k*(1+.054*sin(3*a)+.041*cos(7*a));return [10.12*cos(a)*t,2.4+6.14*sin(a)*t]}
+function inPond(x,z,k=1){let a=Math.atan2((z-2.4)/6.14,x/10.12),[X,Z]=bank(a,k);return Math.hypot(x,z-2.4)<Math.hypot(X,Z-2.4)}
+let stones=Array.from({length:6},(_,i)=>{
+let g=new T.IcosahedronGeometry(1,2),p=g.attributes.position;
+for(let j=0;j<p.count;j++){let x=p.getX(j),y=p.getY(j),z=p.getZ(j),d=1+.095*sin(x*5+y*3+i*4)*cos(z*6-y*3)+.04*sin(13*y+6*x+i);p.setXYZ(j,(x+.18*y)*d,(y+.046*sin(x*4))*d,z*d)}
+g.computeVertexNormals();return g});
 let pp=[],ff=[];
-for(let i=0;i<=180;i++){let a=i*pi/90,[x,z]=bank(a),q=pp.length;
-for(let k of [1,1.06,9]){let [X,Z]=bank(a,k);pp.push([X,k==1?-.35:.31,Z])}
+for(let i=0;i<=200;i++){let a=i*pi/100,[x,z]=bank(a),q=pp.length;
+for(let k of [.976,1.048,10]){let [X,Z]=bank(a,k);pp.push([X,k<1?-.36:.31,Z])}
 if(i)for(let j of [q,q+1])ff.push(j,j+1,j-3,j+1,j-2,j-3);
-if(abs(x)>1.62){let h=r(.19,.6);put(rock,pick([0x817f70,0x626861,0x969488]),x,.1,z,r(.42,.93),h,r(.46,.87),a);if(rand()<.52)put(rock,0x657435,x*1.07,.39,z+(z-2)*.08,.57,.25,.54,a)}}
-mesh(pp,ff,0x999962).material.side=T.FrontSide;
-function path(x,z,n,m){for(let i=0;i<n;i++)for(let j=0;j<m;j++)box(pick([0xc5bcaa,0xbeb6a6,0xb5b09e]),x+i-(n-1)/2,.32,z+j-(m-1)/2,.985,.07,.984)}
-path(0,-5.2,10,3);path(0,12.1,4,6);path(0,19,4,5);path(-12,-7.95,15,2);path(12,-5.85,14,2);path(14,8.7,6,2);path(-14,1.75,6,2);for(let s of [-1,1])path(10*s,11.8,16,2)
-function bridge(z){return .48+1.04*(1-((z-2.7)/7.25)**2)}
-for(let i=0;i<=40;i++){let z=-4.55+i*.3625,y=bridge(z);
-if(i<40)box(0xafa999,0,bridge(z+.18)-.17,z+.18,2.68,.34,.364,new T.Quaternion().setFromAxisAngle(V(1,0,0),(z-2.52)*.0395))
-for(let s of [-1,1]){let x=s*1.18;
-if(i%4==0){box(0xd0c7b2,x,y+.32,z,.17,.95,.17);put(rock,stone,x,y+.86,z,.145,.16,.145);if(i)for(let h of [.19,.62])line([x,y+h,z],[x,bridge(z-1.45)+h,z-1.45],.105,stone,cube)}
-if(i%8==0&&i>0)box(slate,s*.99,y/2-.32,z,.39,y+.05,.49)
+if(abs(x)>1.92&&!(x>8.43&&z>1.82)){let h=r(.225,.52);
+put(pick(stones),pick([0x827e70,0x626860,0x989487]),x,.078,z,r(.35,.65),h,r(.28,.61),a);
+for(let m=0;m<4;m++){let [X,Z]=bank(a+r(-.018,.018),r(1.03,1.078));
+put(pick(stones),pick([0x666f43,0x7e804d,0x545f34]),X,.277,Z,.26,r(.105,.244),.22,a)}
 }}
-function tree(x,z,h,maple=false){
-let a=r(0,6),p=[x,.27,z],c=maple?[0x983719,0xc24a21,0xb73113,0xe47427]:[0x203e2c,0x364e2d,0x495f34,0x57713e];
-for(let i=1;i<=8;i++){let t=i/8,u=[x+h*.13*sin(t*3)*cos(a),.3+h*t,z+h*.15*sin(t*3)*sin(a)];line(p,u,h*(.078-.062*t),dark);p=u;
-if(i<3)continue;
-for(let j=0;j<2;j++){a+=2.4;let l=(1.35-t)*r(.26,.46)*h,b=[p[0]+l*cos(a),p[1]+h*.084,p[2]+l*sin(a)];line(p,b,.026*h,dark);
-for(let m=0;m<13;m++){let A=r(0,6.28),D=r(0,.165)*h,X=b[0]+D*cos(A),Z=b[2]+D*sin(A),H=b[1]+r(-.05,.05)*h-D*.19;put(leaf,pick(c),X,H,Z,h*r(.072,.15),h*r(.033,maple?.115:.07),h*.114,A);
-for(let n=0;n<(Math.hypot(x,z)>24?0:4);n++)put(leaf,pick(c),X+r(-.1,.1)*h,H+r(-.05,.05)*h,Z+r(-.09,.09)*h,.044*h,.023*h,.051*h,A)
+finish(mesh(pp,ff,0x939059).material).side=T.FrontSide;
+function path(x,z,n,m){for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+let X=x+i-(n-1)/2,Z=z+j-(m-1)/2;
+if(inPond(X,Z,1.121)&&!(abs(X)<1.6&&Z>9))continue;
+box(pick([0xaba797,0xaaa594,0xb1aa99]),X,.313,Z,.985,.078,.984)}}
+path(0,-5.92,8,2);path(0,10.5,4,3);path(0,19.5,4,5);path(-11,-7.95,14,2);path(11,-5.92,14,2);path(14,8.7,6,2);path(-14,1.75,5,2);for(let s of [-1,1])path(9*s,11.65,14,2)
+const bridge=z=>.362+1.09*(1-((z-2.1)/7.1)**2),cap=curveBody([[.32,0],[.48,.18],[.5,.41],[.44,.69],[.25,.83],[0,1]]);
+function span(i,N){return -5+i*14.2/N}
+for(let i=0;i<48;i++){
+let a=span(i,48),b=span(i+1,48),u=bridge(a),v=bridge(b),z=(a+b)*.5,q=new T.Quaternion().setFromAxisAngle(V(1,0,0),-Math.atan2(v-u,b-a));
+box(pick([0xb0a999,0xaea897,0xa7a291]),0,(u+v)*.5-.092,z,2.46,.184,Math.hypot(b-a,u-v)-.002,q);
+for(let s of [-1,1])line([s*1.207,u-.042,a],[s*1.207,v-.042,b],.133,stone,cube);
+let section=t=>[[-1.19,bridge(t)-.123,t],[1.19,bridge(t)-.123,t],[1.19,bridge(t)-.439-.49*((t-2.1)/7.1)**4,t],[-1.19,bridge(t)-.439-.49*((t-2.1)/7.1)**4,t]];
+let p=[...section(a),...section(b)],f=[];
+for(let k=0;k<4;k++){let l=(k+1)%4;f.push(k,l,l+4,k,l+4,k+4)}
+finish(mesh(p,f,pick([0x89887e,0x928e80,0x817f75])).material)
+}
+for(let s of [-1,1]){
+let x=s*1.112;
+for(let i=0;i<=12;i++){
+let z=span(i,12),y=bridge(z);
+box(stone,x,y+.37,z,.157,.84,.157);
+for(let h of [.082,.721,.794])box(0xbcb39e,x,y+h,z,.202,.062,.202);
+put(cap,stone,x,y+.809,z,.181,.152,.181);
+if(i){let t=span(i-1,12);
+for(let [h,d] of [[.102,.134],[.55,.074],[.633,.098]])line([x,y+h,z],[x,bridge(t)+h,t],d,stone,cube);
+for(let j of [.22,.5,.78]){let Z=z+(t-z)*j;box(0xa7a294,x,bridge(Z)+.33,Z,.068,.411,.084)}
+}}
+let z=2.1+s*6.79;box(ash,0,-.166,z,2.69,.95,.87);box(stone,0,.283,z,2.78,.118,.91)}
+// 松枫与林下
+const clump=new T.IcosahedronGeometry(1,1),twig=new T.CylinderGeometry(.31,.57,1,8),sprig=new T.OctahedronGeometry(1);
+function tree(x,z,h,maple=false,far=false){
+let A=r(0,6),root=[x,.29,z],p=root,c=maple?[0x863624,0xad4528,0x99301b,0xbf5b2a,0xb86531]:[0x263f32,0x324937,0x455b3c,0x506442,0x385339];
+for(let j=0;j<5&&!far;j++)line([x,.55,z],[x+.5*cos(j*1.257),.302,z+.5*sin(j*1.257)],.118,dark,twig);
+for(let i=1;i<=9;i++){
+let t=i/9,u=[x+h*(.089*sin(t*4)+.035*t)*cos(A),.27+h*t,z+h*.073*sin(t*3.6)*sin(A)];
+line(p,u,h*(.074-.064*t),0x483629,twig);p=u;
+if(i<4)continue;
+for(let j=0;j<(far?1:2);j++){
+let a=(i*2+j)*2.398+A,l=(1.34-t)*r(.245,.37)*h;
+let b=[p[0]+l*cos(a),p[1]+h*.057,p[2]+l*sin(a)];
+let elbow=[p[0]+.58*l*cos(a+.26),p[1]-.018*h,p[2]+.58*l*sin(a+.26)];
+line(p,elbow,.029*h,dark,twig);line(elbow,b,.019*h,dark,twig);
+for(let m=0;m<(far?3:7);m++){
+let D=r(.02,.108)*h,B=r(0,6.28),X=b[0]+D*cos(B),Z=b[2]+D*sin(B),H=b[1]+r(-.017,.063)*h;
+if(!far)line(b,[X,H,Z],h*.008,dark,twig);
+let d=h*r(.077,.128),v=d*(maple?.78:.382);
+put(clump,pick(c),X,H,Z,d,v,d*.86,B);
+if(!far)for(let k=0;k<28;k++){
+let g=k*2.4,F=r(.54,1.15),y=r(-.75,.9),K=F*Math.sqrt(1-y*y);
+put(sprig,pick(c),X+d*cos(g)*K,H+v*y,Z+.86*d*sin(g)*K,d*.222,v*.302,d*.184,g)
+}
 }}}}
-for(let [x,z,h,m] of [[-9,-5.4,7],[8,-4,6,1],[-12,5,6.8,1],[14,-1,6],[-6,10.3,4],[7,10,4.4],[-14,10,6],[14,13.7,5,1],[-13,-12,7.3,1],[17,-14,7],[-7,17,5,1],[8,18,7]])tree(x,z,h,m);
-for(let i=0;i<75;i++){let a=i*2.4,l=r(25,45);tree(l*cos(a),l*sin(a),r(4,11),i%13==0)}
-for(let i=0;i<75;i++){let a=i*2.4,l=r(54,101);put(rock,0x567264,l*cos(a),-5,l*sin(a),r(13,25),r(16,42),r(13,23),a)}
-for(let [x,z] of [[-8,8],[7,-2.8],[11,-2],[-12,-5],[15,4],[-14,7],[8,9]]){
-for(let i=0;i<12;i++){let h=r(.4,2.4);put(rock,pick([0x65665c,0x78796e,0x494f49]),x+r(-1.25,1.25),.26,z+r(-1,1),r(.38,.85),h,r(.4,.85),i)}
-for(let i=0;i<90;i++){let a=r(0,6.28),d=r(1.25,2.35);put(leaf,pick([0x667331,0x596531,0x445e2b]),x+d*cos(a),.35,z+d*sin(a),.35,r(.18,.52),.33,a)}}
-for(let i=0;i<240;i++){let a=r(0,6.28),[x,z]=bank(a,r(.68,.94));if(abs(x)<2)continue;let d=r(.08,.25);put(pole,pick([0x526d3b,0x819248,0x7d883e]),x,r(.014,.043),z,d*2,.013,d*2);if(i%18==0)put(leaf,0xf4b5a2,x,.12,z,.08,.135,.085)}
+for(let [x,z,h,m] of [[-7.74,-3.52,4.68],[7.52,-3.28,5.48,1],[-13.62,5.42,5.66,1],[13.52,-1.87,4.61],[-6.57,9.25,3.88],[7.91,9.24,3.78],[-13.7,9.73,5.04],[13.5,13.74,3.77,1],[-12.72,-12.26,6.5,1],[17.6,-14.42,4.65],[-7,18.85,4.84,1],[8,18,6.32]])tree(x,z,h,m);
+for(let i=0;i<96;i++){let a=i*2.4,l=r(28,47);if(abs(l*cos(a))<5&&sin(a)>0)continue;tree(l*cos(a),l*sin(a),r(5,11),i%14==0,true)}
+for(let i=0;i<85;i++){let a=i*2.4,l=r(61,105);put(pick(stones),0x526e60,l*cos(a),-6,l*sin(a),r(14,28),r(18,41),r(15,25),a)}
+for(let [x,z] of [[-8,8],[7.33,-2.43],[11.43,-2],[-11,-5.65],[15.76,4],[-13,7.5],[8.83,8.65]]){
+for(let i=0;i<11;i++){let h=r(.39,2.05);put(pick(stones),pick([0x67685e,0x79796e,0x525952]),x+r(-.55,.55),.153,z+r(-.65,.65),r(.34,.71),h,r(.32,.75),i)}
+for(let i=0;i<55;i++){let a=r(0,6.28),d=r(.84,1.52),X=x+d*cos(a),Z=z+d*sin(a);
+if(inPond(X,Z,1.042)||X>14.7&&Z>2||X>9&&Z>7.76&&Z<9.7)continue;
+put(clump,pick([0x65703b,0x59643b,0x445a32]),X,.283,Z,.325,r(.15,.44),.28,a)}}
+for(let i=0;i<184;i++){let a=r(0,6.28),[x,z]=bank(a,r(.694,.923));if(abs(x)<2.04||x>8.52&&z>1.54)continue;let d=r(.074,.216);
+put(pole,pick([0x506540,0x778351,0x717844]),x,.008,z,d*2,.019,d*2);
+if(i%21==0){line([x,0,z],[x,.152,z],.018,0x48583e);for(let j=0;j<9;j++)put(clump,0xe2b8a1,x+.051*cos(j*.698),.165,z+.051*sin(j*.698),.042,.081,.029,j*.698)}}
 for(let [g,list] of batch){let b=new T.InstancedMesh(g,mat,list.length);list.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=true;S.add(b)}batch.clear();
-let rt=new T.WebGLRenderTarget(1024,640),mirror=C.clone(),U={tex:{value:rt.texture},time:{value:0},size:{value:new T.Vector2()},shade:{value:1}};
-let water=new T.Mesh(new T.PlaneGeometry(25,17),new T.ShaderMaterial({uniforms:U,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D tex;uniform float time,shade;uniform vec2 size;varying vec2 p;
-void main(){vec2 uv=gl_FragCoord.xy/size;float a=sin(p.y*54.+sin(p.x*6.+time)+time)*.002+sin(19.*p.y+2.*sin(p.x*3.2-time))*.003;vec3 c=texture2D(tex,vec2(1.-uv.x+a*.28,uv.y+a)).rgb;gl_FragColor=vec4(mix(vec3(.038,.144,.116)*shade,c,.47)+max(a,0.)*3.,1.);
+let rt=new T.WebGLRenderTarget(1152,720),mirror=C.clone(),U={tex:{value:rt.texture},time:{value:0},size:{value:new T.Vector2()},shade:{value:1},ripples:{value:noiseMap}};
+let sky=new T.Mesh(new T.SphereGeometry(184,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lightness:U.shade},vertexShader:`varying float alt;void main(){alt=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float alt;uniform float lightness;void main(){float k=smoothstep(-.05,.57,abs(alt));vec3 day=mix(vec3(.804,.791,.686),vec3(.297,.469,.55),k);vec3 dusk=mix(vec3(.75,.385,.19),vec3(.092,.146,.219),k);gl_FragColor=vec4(mix(dusk,day,smoothstep(.52,1.,lightness)),1.);
+#include <encodings_fragment>
+}`}));
+sky.renderOrder=-5;S.add(sky);
+let water=new T.Mesh(new T.PlaneGeometry(25,17),new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 p;varying vec3 ray;void main(){p=position.xy;ray=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D tex,ripples;uniform float time,shade;uniform vec2 size;varying vec2 p;varying vec3 ray;
+float noiseW(vec2 a){return texture2D(ripples,a).r-.5;}
+void main(){
+vec2 uv=gl_FragCoord.xy/size;
+float d=length(ray),f=clamp(abs(normalize(ray).y),0.,1.);
+float a=noiseW(p*vec2(.009,.049)+vec2(.003,-.006)*time);
+float b=noiseW(p*vec2(.018,.086)+vec2(-.002,.007)*time);
+float h=.58*a+.36*b+.075*sin(29.*p.y+6.*a+time);
+vec2 st=vec2(1.-uv.x,uv.y)+vec2(b*.003,h*.013)*clamp(16./d,.16,1.);
+vec3 c=texture2D(tex,st).rgb*.6+.2*(texture2D(tex,st+vec2(0.,.0018)).rgb+texture2D(tex,st-vec2(0.,.0018)).rgb);
+float fade=noiseW(p*.0027);
+vec3 body=mix(vec3(.033,.091,.079),vec3(.107,.189,.149),.42+fade)*shade;
+vec3 col=mix(body,c,.24+.57*pow(1.-f,2.))+shade*(.008*h+.069*smoothstep(.255,.415,h));
+gl_FragColor=vec4(col,1.);
 #include <encodings_fragment>
 }`}));
 water.rotation.x=-pi/2;water.position.z=2.4;S.add(water);
-let views=[['临水',5,4.9,10.8,0,2,-6],['全园',26,29,36,0,0,0],['望山',0,3.18,4.5,0,2.94,-11],['听松',-13.5,2.65,-2.5,5,1.7,4],['观澜',12,2.55,5,-5,2,-4],['入院',0,2.15,23,0,2.4,12],['俯瞰',0,49,1,0,0,0]];
+function clipReflection(){
+let plane=new T.Plane(V(0,1,0),.008).applyMatrix4(mirror.matrixWorldInverse);
+let p=new T.Vector4(...plane.normal.toArray(),plane.constant),e=mirror.projectionMatrix.elements;
+let q=new T.Vector4((Math.sign(p.x)+e[8])/e[0],(Math.sign(p.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
+p.multiplyScalar(2/p.dot(q));e[2]=p.x;e[6]=p.y;e[10]=p.z+1;e[14]=p.w;
+}
+let views=[['临水',4.65,4.14,10.72,-1.28,2.24,-5.9],['全园',24,33,41,0,0,0],['望山',0,3.13,4.25,0,3.12,-10],['听松',-12.86,2.56,-2.08,4.6,1.75,3.67],['观澜',11.66,2.47,5.25,-4,2.16,-2.48],['入院',0,2.15,25,0,2.56,12],['俯瞰',0,54,1,0,0,0]];
 let aim=V(),dest,focus,auto=false,night=false,dirty=true,nav=document.querySelector('nav'),buttons=[];
 function go(i){let [,x,y,z,a,b,c]=views[i];dest=V(x,y,z);focus=V(a,b,c);if(innerWidth<innerHeight&&[1,6].includes(i))dest.multiplyScalar(innerHeight/innerWidth);buttons.forEach((e,j)=>e.classList.toggle('on',i==j));spin(false);dirty=true}
 views.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>go(i);buttons.push(b);nav.append(b)});
 function spin(v){auto=v;turn.classList.toggle('on',v);turn.textContent=v?'暂停':'环游'}
-turn.onclick=()=>spin(!auto);
-light.onclick=()=>{night=!night;light.textContent=night?'日景':'暮色';sun.color.set(night?0xff9a50:0xffe4bb);sun.intensity=night?1.14:1.5;sun.position.y=night?10:32;ambient.intensity=night?.64:1.18;ambient.color.set(night?0xa5bcdf:0xfff8ee);S.background.set(night?0xe2ad84:0xf7efdb);S.fog.color.set(night?0x98888a:0xf3efdf);U.shade.value=night?.52:1;R.shadowMap.needsUpdate=dirty=true}
+document.getElementById('resetView').onclick=()=>go(0);turn.onclick=()=>spin(!auto);
+light.onclick=()=>{night=!night;light.textContent=night?'日景':'暮色';sun.color.set(night?0xff9a50:0xffe5c5);sun.intensity=night?.95:1.09;sun.position.y=night?10:32;ambient.intensity=night?.642:.91;ambient.color.set(night?0xa5bcdf:0xfff7ed);S.background.set(night?0xe2ad84:0xf7efdb);S.fog.color.set(night?0x98888a:0xe7e4d6);U.shade.value=night?.52:1;R.shadowMap.needsUpdate=dirty=true}
 let ui=true;function hideUI(){ui=!ui;document.querySelectorAll('header,aside,nav,footer').forEach(e=>e.style.display=ui?'':'none')}
 clean.onclick=hideUI;onkeydown=e=>{if(e.key.toLowerCase()=='h'||e.key=='Escape'&&!ui)hideUI();if(+e.key>0&&+e.key<=views.length)go(+e.key-1)}
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setPixelRatio(Math.min(1.6,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.getDrawingBufferSize(U.size.value);dirty=true}
@@ -106,7 +263,7 @@ canvas.onwheel=e=>{e.preventDefault();orbit(0,0,Math.exp(e.deltaY*.001))};
 canvas.ondblclick=()=>{if(!ui)hideUI();else go(0)};
 let prev=0;function draw(t){requestAnimationFrame(draw);if(t-prev<(dirty||auto||dest?25:65))return;let dt=Math.min(.08,(t-prev)/1000);prev=t;
 if(dest){let k=1-Math.exp(-dt*6);C.position.lerp(dest,k);aim.lerp(focus,k);if(C.position.distanceTo(dest)+aim.distanceTo(focus)<.008){C.position.copy(dest);aim.copy(focus);dest=null}dirty=true}else if(auto)orbit(-dt*16,0);
-if(dirty){C.lookAt(aim);mirror.copy(C);mirror.position.y*=-1;mirror.up.set(0,-1,0);mirror.lookAt(aim.x,-aim.y,aim.z);water.visible=false;R.setRenderTarget(rt);R.render(S,mirror);R.setRenderTarget(null);water.visible=true;dirty=false}
+if(dirty){C.lookAt(aim);mirror.copy(C);mirror.position.y*=-1;mirror.up.set(0,-1,0);mirror.lookAt(aim.x,-aim.y,aim.z);mirror.updateMatrixWorld();clipReflection();water.visible=false;R.setRenderTarget(rt);R.render(S,mirror);R.setRenderTarget(null);water.visible=true;dirty=false}
 U.time.value=t*.0008;R.render(S,C)}
 requestAnimationFrame(draw)
 </script></html>
