@@ -1,14 +1,14 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松涧山居 · 宋式庭院 V2</title>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松涧山居 · 宋式庭院 V2.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#302e24;font-family:STSong,SimSun,serif}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header{position:fixed;top:5%;left:4%;writing-mode:vertical-rl;text-shadow:0 0 9px #fff,0 0 24px #fff;pointer-events:none}b{font-size:clamp(25px,3vw,44px);letter-spacing:.18em;font-weight:500}small{letter-spacing:5px;margin:4px 9px;font-size:14px}i{background:#9a392b;color:#fff7da;font:14px SimSun;padding:5px 2px;letter-spacing:2px;text-shadow:none;align-self:start}nav,aside{position:fixed;display:flex;background:#faf6e9eb;border:1px solid #fff8;box-shadow:0 5px 25px #17191026;padding:5px;border-radius:5px}nav{bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center}aside{right:3%;top:5%}button{font:16px SimSun,serif;padding:11px 18px;color:inherit;border:0;background:none;cursor:pointer;border-radius:3px}button:hover{background:#dedaca}button.on{background:#364d43;color:#fff8df}footer{position:fixed;bottom:1.6%;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #000;font:12px sans-serif;letter-spacing:2px;pointer-events:none}@media(max-width:760px){button{font-size:14px;padding:9px}footer{letter-spacing:0}}
-</style><header><b>松涧山居</b><small>宋式庭院 · 秋日 Ⅱ</small><i>山水</i></header><aside><button id="resetView">复位</button><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><footer>拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</footer>
+</style><header><b>松涧山居</b><small>宋式庭院 · 秋日 Ⅱ.Ⅰ</small><i>山水</i></header><aside><button id="resetView">复位</button><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><footer>形制示意　·　拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</footer>
 <script>THREELIB</script><script>
 const T=THREE,S=new T.Scene,C=new T.PerspectiveCamera(47,1,.08,260),R=new T.WebGLRenderer({antialias:true}),V=(...a)=>new T.Vector3(...a),pi=Math.PI,{cos,sin,abs}=Math;
 document.body.append(R.domElement);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 let seed=444,rand=()=> (seed=seed*16807%2147483647)/2147483647,r=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)];
-let sun=new T.DirectionalLight(0xffe5c5,1.09),ambient=new T.HemisphereLight(0xfff7ed,0xbab1a4,.91);
+let sun=new T.DirectionalLight(0xffe9cc,1.09),ambient=new T.HemisphereLight(0xecf4ff,0xb09c82,.79);
 S.add(sun,ambient);sun.position.set(-24,32,17);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-32,right:32,bottom:-32,top:32,near:.1,far:94});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
-S.background=new T.Color(0xf7efdb);S.fog=new T.FogExp2(0xe7e4d6,.017);
+S.background=new T.Color(0xf7efdb);S.fog=new T.Fog(0xb9c9c4,32,118);
 let batch=new Map(),cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(.5,.5,1,12),rock=new T.DodecahedronGeometry(1),leaf=new T.IcosahedronGeometry(1),dot=new T.Object3D(),mat=new T.MeshStandardMaterial({roughness:.94,flatShading:true}),Y=V(0,1,0);
 function put(g,c,x,y,z,w,h,d,rot=0){dot.position.set(x,y,z);dot.scale.set(w,h,d);if(typeof rot=='number')dot.rotation.set(0,rot,0);else dot.quaternion.copy(rot);dot.updateMatrix();if(!batch.has(g))batch.set(g,[]);batch.get(g).push([dot.matrix.clone(),new T.Color(c)])}
 function box(...a){put(cube,...a)}
@@ -137,10 +137,21 @@ if(a>0)box(beam,x,3.043,Z,2.85,.162,.16)}
 steps(x,1.85,-1,.67,1.86);steps(x,12.85,1,.67,1.86);roof(x,3.21,7.35,12.55,3.53,.89,true)}
 function bank(a,k=1){let t=k*(1+.054*sin(3*a)+.041*cos(7*a));return [10.12*cos(a)*t,2.4+6.14*sin(a)*t]}
 function inPond(x,z,k=1){let a=Math.atan2((z-2.4)/6.14,x/10.12),[X,Z]=bank(a,k);return Math.hypot(x,z-2.4)<Math.hypot(X,Z-2.4)}
-let stones=Array.from({length:6},(_,i)=>{
-let g=new T.IcosahedronGeometry(1,2),p=g.attributes.position;
-for(let j=0;j<p.count;j++){let x=p.getX(j),y=p.getY(j),z=p.getZ(j),d=1+.095*sin(x*5+y*3+i*4)*cos(z*6-y*3)+.04*sin(13*y+6*x+i);p.setXYZ(j,(x+.18*y)*d,(y+.046*sin(x*4))*d,z*d)}
-g.computeVertexNormals();return g});
+// V2.1 共顶点法线、矿物条带与苔色
+const mineral=finish(new T.MeshStandardMaterial({roughness:.986,vertexColors:true}));
+let stones=Array.from({length:8},(_,i)=>{
+let raw=new T.IcosahedronGeometry(1,4).attributes.position,xyz=[],colors=[],idx=[],lookup=new Map();
+for(let j=0;j<raw.count;j++){
+let x=raw.getX(j),y=raw.getY(j),z=raw.getZ(j),key=[x,y,z].map(v=>Math.round(v*100000)).join('/');
+if(!lookup.has(key)){
+let t=y+.24*x-.12*z+.043*sin(7*z+3*x+i),grain=sin(6*x+4*y+i)*cos(6*z-y*3)+.35*sin(11*y+7*x+2*z+i);
+let d=1+.113*grain+.022*sin(23*t+i)+.029*cos(13*z+9*x-7*y);
+let v=.82+.14*y+.078*grain+.037*sin(t*32+i)+.088*sin(7*t);
+let moss=T.MathUtils.smoothstep(y+.29*grain,.45,1);
+lookup.set(key,xyz.length/3);xyz.push((x+(.16+.075*cos(i))*y)*d,(y+.056*sin(x*4+z*3+i))*d,z*d);
+colors.push(v*(1-.23*moss),v*(1-.05*moss),v*(1-.45*moss))}
+idx.push(lookup.get(key))}
+let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g});
 let pp=[],ff=[];
 for(let i=0;i<=200;i++){let a=i*pi/100,[x,z]=bank(a),q=pp.length;
 for(let k of [.976,1.048,10]){let [X,Z]=bank(a,k);pp.push([X,k<1?-.36:.31,Z])}
@@ -150,7 +161,7 @@ put(pick(stones),pick([0x827e70,0x626860,0x989487]),x,.078,z,r(.35,.65),h,r(.28,
 for(let m=0;m<4;m++){let [X,Z]=bank(a+r(-.018,.018),r(1.03,1.078));
 put(pick(stones),pick([0x666f43,0x7e804d,0x545f34]),X,.277,Z,.26,r(.105,.244),.22,a)}
 }}
-finish(mesh(pp,ff,0x939059).material).side=T.FrontSide;
+finish(mesh(pp,ff,0x858353).material).side=T.FrontSide;
 function path(x,z,n,m){for(let i=0;i<n;i++)for(let j=0;j<m;j++){
 let X=x+i-(n-1)/2,Z=z+j-(m-1)/2;
 if(inPond(X,Z,1.121)&&!(abs(X)<1.6&&Z>9))continue;
@@ -180,43 +191,96 @@ for(let j of [.22,.5,.78]){let Z=z+(t-z)*j;box(0xa7a294,x,bridge(Z)+.33,Z,.068,.
 }}
 let z=2.1+s*6.79;box(ash,0,-.166,z,2.69,.95,.87);box(stone,0,.283,z,2.78,.118,.91)}
 // 松枫与林下
-const clump=new T.IcosahedronGeometry(1,1),twig=new T.CylinderGeometry(.31,.57,1,8),sprig=new T.OctahedronGeometry(1);
+// V2.1  曲枝和分叉叶梢。局部透明的叶片纹理由离线画布绘制。
+const clump=new T.IcosahedronGeometry(1,1),twig=new T.CylinderGeometry(.33,.6,1,8),plantMat=new Map();
+function tuft(maple,variant){
+let canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+let g=canvas.getContext('2d');
+function stroke(x,y,X,Y,w,color){g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+function leaves(x,y,a,d){
+g.save();g.translate(x,y);g.rotate(a);
+let v=Math.floor(r(154,253));g.fillStyle='rgb('+v+','+v+','+(v-5)+')';
+if(maple){
+g.beginPath();g.moveTo(0,0);
+for(let j=-3;j<=3;j++){
+let l=d*(1-abs(j)*.155)*r(.88,1.14),b=j*.49;
+for(let [k,t] of [[-.245,.32],[-.148,.71],[0,1],[.15,.67],[.24,.33]])g.lineTo(l*t*sin(b+k),-l*t*cos(b+k))}
+g.closePath();g.fill();stroke(0,1,0,-d*.69,1,'rgba(255,229,179,.45)')
+}else{
+for(let j=-5;j<=5;j++){let b=j*.196+r(-.09,.09),l=d*r(.58,1.12);stroke(0,0,l*sin(b),-l*cos(b),r(1.6,3.4),g.fillStyle)}
+}g.restore()}
+function fork(x,y,a,length,width,level){
+let X=x+length*sin(a),Y=y-length*cos(a);stroke(x,y,X,Y,width,'rgb(99,89,66)');
+if(level>0){for(let j=-1;j<=1;j++){let t=j==0?1:r(.38,.86);fork(x+(X-x)*t,y+(Y-y)*t,a+j*r(.53,.99)+r(-.22,.22),length*r(.54,.77),width*.65,level-1)}}
+else{for(let j=0;j<7;j++){let t=r(.12,1);leaves(x+(X-x)*t,y+(Y-y)*t,a+r(-1.4,1.4),r(19,40))}}
+}
+fork(256,511,r(-.1,.1),137,7,3);
+for(let j of [-1,1])fork(256,509,j*r(.64,.91),106,5,2);
+let tex=new T.CanvasTexture(canvas);tex.anisotropy=4;
+let geo=new T.PlaneGeometry(1,1,4,4),p=geo.attributes.position;
+for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i)+.5;p.setXYZ(i,x,y,.21*sin(y*pi)-.31*x*x+.054*sin(x*8+variant)*y)}
+geo.computeVertexNormals();
+let m=new T.MeshLambertMaterial({map:tex,side:T.DoubleSide,alphaTest:.28});
+plantMat.set(geo,m);return geo}
+let maples=[0,1,2].map(i=>tuft(true,i)),pines=[0,1,2].map(i=>tuft(false,i));
+const roofs=[[0,-10.5,9.24,4.73,5.13],[14.57,-9,5.01,3.54,4.33],[-14,-3,4.62,3.59,4.13],[12,5,3.58,3.58,4.03],[0,15,5.62,3.37,3.74],[17.7,7.35,1.89,6.54,3.21],[-17.7,7.35,1.89,6.54,3.21]];
+function nearRoof(x,y,z,pad){return roofs.some(([a,b,w,d,h])=>abs(x-a)<w+pad&&abs(z-b)<d+pad&&y>h-.4-pad&&y<h+2.85+pad)}
+function spray(x,y,z,w,h,yaw,tilt,col,maple,far){
+let rot=new T.Quaternion().setFromEuler(new T.Euler(tilt,yaw,r(-.4,.4),'YXZ'));
+let mid=V(0,h*.5,0).applyQuaternion(rot).add(V(x,y,z));
+if(!far&&nearRoof(...mid.toArray(),Math.max(w,h)*.66))return;
+put(pick(maple?maples:pines),col,x,y,z,w,h,h,rot)}
 function tree(x,z,h,maple=false,far=false){
-let A=r(0,6),root=[x,.29,z],p=root,c=maple?[0x863624,0xad4528,0x99301b,0xbf5b2a,0xb86531]:[0x263f32,0x324937,0x455b3c,0x506442,0x385339];
-for(let j=0;j<5&&!far;j++)line([x,.55,z],[x+.5*cos(j*1.257),.302,z+.5*sin(j*1.257)],.118,dark,twig);
-for(let i=1;i<=9;i++){
-let t=i/9,u=[x+h*(.089*sin(t*4)+.035*t)*cos(A),.27+h*t,z+h*.073*sin(t*3.6)*sin(A)];
-line(p,u,h*(.074-.064*t),0x483629,twig);p=u;
-if(i<4)continue;
+let A=r(0,6),p=[x,.235,z],palette=maple?[0xbc542b,0xc04520,0xd65927,0xa93419,0xe17932,0x9e3421]:[0x39603e,0x44643a,0x587347,0x315440,0x486345,0x5b754c];
+for(let j=0;j<5&&!far;j++)line([x,.55,z],[x+.43*cos(j*1.257),.274,z+.43*sin(j*1.257)],.115,dark,twig);
+for(let i=1;i<=10;i++){
+let t=i/10,u=[x+h*(.062*sin(t*4)+.045*t)*cos(A),.255+h*t,z+h*.074*sin(t*3.6)*sin(A)];
+line(p,u,h*(.073-.067*t),0x493328,twig);p=u;
+if(i<(maple?3:4))continue;
 for(let j=0;j<(far?1:2);j++){
-let a=(i*2+j)*2.398+A,l=(1.34-t)*r(.245,.37)*h;
-let b=[p[0]+l*cos(a),p[1]+h*.057,p[2]+l*sin(a)];
-let elbow=[p[0]+.58*l*cos(a+.26),p[1]-.018*h,p[2]+.58*l*sin(a+.26)];
-line(p,elbow,.029*h,dark,twig);line(elbow,b,.019*h,dark,twig);
+let a=(i*(far?1:2)+j)*2.399+A+r(-.24,.24),l=(1.35-t)*r(.215,.332)*h;
+let b=[p[0]+l*cos(a),p[1]+h*(maple?r(.064,.173):r(.003,.079)),p[2]+l*sin(a)];
+let e=[p[0]+.54*l*cos(a+.23),p[1]+h*(maple?.044:-.027),p[2]+.54*l*sin(a+.23)];
+if(!far&&(nearRoof(...b,.12)||nearRoof(...e,.12)))continue;
+line(p,e,.024*h,0x463228,twig);line(e,b,.017*h,dark,twig);
 for(let m=0;m<(far?3:7);m++){
-let D=r(.02,.108)*h,B=r(0,6.28),X=b[0]+D*cos(B),Z=b[2]+D*sin(B),H=b[1]+r(-.017,.063)*h;
-if(!far)line(b,[X,H,Z],h*.008,dark,twig);
-let d=h*r(.077,.128),v=d*(maple?.78:.382);
-put(clump,pick(c),X,H,Z,d,v,d*.86,B);
-if(!far)for(let k=0;k<28;k++){
-let g=k*2.4,F=r(.54,1.15),y=r(-.75,.9),K=F*Math.sqrt(1-y*y);
-put(sprig,pick(c),X+d*cos(g)*K,H+v*y,Z+.86*d*sin(g)*K,d*.222,v*.302,d*.184,g)
+let B=a+r(-1.83,1.83),D=h*r(.036,.12),v=r(.1,1),q=e.map((n,k)=>n+v*(b[k]-n));
+let X=q[0]+D*cos(B),Z=q[2]+D*sin(B),H=q[1]+h*r(.008,.081);
+if(!far&&nearRoof(X,H,Z,.14))continue;
+line(q,[X,H,Z],h*.006,dark,twig);
+let base=pick(palette),size=h*(far?r(.19,.302):r(.097,.175));
+for(let k=0;k<(far?3:6);k++){
+let yaw=B+k*2.4,tilt=maple?r(.32,2.05):r(.36,1.61),d=size*r(.66,1.1);
+let c=new T.Color(k%3?base:pick(palette)).multiplyScalar((.72+.39*t)*r(.8,1.15));
+spray(X,H,Z,d*r(.82,1.4),d,yaw,tilt,c,maple,far)
 }
 }}}}
 for(let [x,z,h,m] of [[-7.74,-3.52,4.68],[7.52,-3.28,5.48,1],[-13.62,5.42,5.66,1],[13.52,-1.87,4.61],[-6.57,9.25,3.88],[7.91,9.24,3.78],[-13.7,9.73,5.04],[13.5,13.74,3.77,1],[-12.72,-12.26,6.5,1],[17.6,-14.42,4.65],[-7,18.85,4.84,1],[8,18,6.32]])tree(x,z,h,m);
-for(let i=0;i<96;i++){let a=i*2.4,l=r(28,47);if(abs(l*cos(a))<5&&sin(a)>0)continue;tree(l*cos(a),l*sin(a),r(5,11),i%14==0,true)}
-for(let i=0;i<85;i++){let a=i*2.4,l=r(61,105);put(pick(stones),0x526e60,l*cos(a),-6,l*sin(a),r(14,28),r(18,41),r(15,25),a)}
-for(let [x,z] of [[-8,8],[7.33,-2.43],[11.43,-2],[-11,-5.65],[15.76,4],[-13,7.5],[8.83,8.65]]){
-for(let i=0;i<11;i++){let h=r(.39,2.05);put(pick(stones),pick([0x67685e,0x79796e,0x525952]),x+r(-.55,.55),.153,z+r(-.65,.65),r(.34,.71),h,r(.32,.75),i)}
+for(let i=0;i<96;i++){let a=i*2.4,l=r(28,49);if(abs(l*cos(a))<5&&sin(a)>0)continue;tree(l*cos(a),l*sin(a),r(5.2,12.5),i%14==0,true)}
+for(let i=0;i<85;i++){let a=i*2.4,l=r(61,105);put(pick(stones),0x456457,l*cos(a),-6,l*sin(a),r(14,28),r(18,41),r(15,25),a)}
+for(let [x,z] of [[-8,8],[7.33,-2.43],[11.43,-2],[-9.31,-5.31],[15.69,4],[-13,7.5],[7.89,8.53]]){
+for(let i=0;i<11;i++){let slim=x>15||x===-9.31;let h=r(.39,2.05)*(slim?.8:1);put(pick(stones),pick([0x67685e,0x79796e,0x525952]),x+r(-.55,.55)*(slim?.41:1),.153,z+r(-.65,.65),r(.34,.71)*(slim?.59:1),h,r(.32,.75)*(slim?.59:1),i)}
 for(let i=0;i<55;i++){let a=r(0,6.28),d=r(.84,1.52),X=x+d*cos(a),Z=z+d*sin(a);
 if(inPond(X,Z,1.042)||X>14.7&&Z>2||X>9&&Z>7.76&&Z<9.7)continue;
-put(clump,pick([0x65703b,0x59643b,0x445a32]),X,.283,Z,.325,r(.15,.44),.28,a)}}
+for(let j=0;j<4;j++)spray(X,.252,Z,.54,r(.31,.63),a+j*1.57,r(.35,1.25),pick([0x697942,0x566b35,0x516739]),false,false)}}
 for(let i=0;i<184;i++){let a=r(0,6.28),[x,z]=bank(a,r(.694,.923));if(abs(x)<2.04||x>8.52&&z>1.54)continue;let d=r(.074,.216);
 put(pole,pick([0x506540,0x778351,0x717844]),x,.008,z,d*2,.019,d*2);
 if(i%21==0){line([x,0,z],[x,.152,z],.018,0x48583e);for(let j=0;j<9;j++)put(clump,0xe2b8a1,x+.051*cos(j*.698),.165,z+.051*sin(j*.698),.042,.081,.029,j*.698)}}
-for(let [g,list] of batch){let b=new T.InstancedMesh(g,mat,list.length);list.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=true;S.add(b)}batch.clear();
+// 限定亭台及游廊外侧种植区，避免枝叶进入石阶
+function trimUnderstory(g,m){
+if(m.elements[13]>.32||(!plantMat.has(g)&&!(stones.includes(g)&&m.elements[13]>.24)))return false;
+let pos=g.attributes.position,v=V();
+for(let j=0;j<pos.count;j++){
+let {x,y,z}=v.fromBufferAttribute(pos,j).applyMatrix4(m);
+if(y<.307)continue;
+if(abs(x-12)<2.94&&abs(z-5)<2.94||abs(x+14)<3.93&&abs(z+3)<2.93||
+abs(x-12)<2.2&&z>7.7&&z<9.4||abs(abs(x)-17.7)<1.24&&z>1.75&&z<13||
+abs(x-14.57)<4.35&&abs(z+9)<2.94||abs(x)<8.46&&abs(z+10.5)<3.94||
+abs(x)<1.56&&z>-5&&z<9.2)return true}
+return false}
+for(let [g,list] of batch){list=list.filter(([m])=>!trimUnderstory(g,m));let b=new T.InstancedMesh(g,plantMat.get(g)||(stones.includes(g)?mineral:mat),list.length);list.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=true;if(plantMat.has(g)){b.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:b.material.map,alphaTest:.28,side:T.DoubleSide})}S.add(b)}batch.clear();
 let rt=new T.WebGLRenderTarget(1152,720),mirror=C.clone(),U={tex:{value:rt.texture},time:{value:0},size:{value:new T.Vector2()},shade:{value:1},ripples:{value:noiseMap}};
-let sky=new T.Mesh(new T.SphereGeometry(184,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lightness:U.shade},vertexShader:`varying float alt;void main(){alt=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float alt;uniform float lightness;void main(){float k=smoothstep(-.05,.57,abs(alt));vec3 day=mix(vec3(.804,.791,.686),vec3(.297,.469,.55),k);vec3 dusk=mix(vec3(.75,.385,.19),vec3(.092,.146,.219),k);gl_FragColor=vec4(mix(dusk,day,smoothstep(.52,1.,lightness)),1.);
+let sky=new T.Mesh(new T.SphereGeometry(184,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lightness:U.shade},vertexShader:`varying float alt;void main(){alt=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float alt;uniform float lightness;void main(){float k=smoothstep(-.05,.57,abs(alt));vec3 day=mix(vec3(.62,.713,.703),vec3(.204,.369,.454),k);vec3 dusk=mix(vec3(.75,.385,.19),vec3(.092,.146,.219),k);gl_FragColor=vec4(mix(dusk,day,smoothstep(.52,1.,lightness)),1.);
 #include <encodings_fragment>
 }`}));
 sky.renderOrder=-5;S.add(sky);
@@ -243,26 +307,52 @@ let p=new T.Vector4(...plane.normal.toArray(),plane.constant),e=mirror.projectio
 let q=new T.Vector4((Math.sign(p.x)+e[8])/e[0],(Math.sign(p.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
 p.multiplyScalar(2/p.dot(q));e[2]=p.x;e[6]=p.y;e[10]=p.z+1;e[14]=p.w;
 }
-let views=[['临水',4.65,4.14,10.72,-1.28,2.24,-5.9],['全园',24,33,41,0,0,0],['望山',0,3.13,4.25,0,3.12,-10],['听松',-12.86,2.56,-2.08,4.6,1.75,3.67],['观澜',11.66,2.47,5.25,-4,2.16,-2.48],['入院',0,2.15,25,0,2.56,12],['俯瞰',0,54,1,0,0,0]];
+let views=[['临水',4.65,4.14,10.72,-1.28,2.24,-5.9],['全园',24,33,41,0,0,0],['望山',0,3.13,4.25,0,3.12,-10],['听松',-10.02,2.61,-1.88,4.6,1.75,2.21],['观澜',8.58,2.53,4.94,-5,2.21,1.14],['入院',0,2.15,25,0,2.56,12],['俯瞰',0,54,1,0,0,0]];
 let aim=V(),dest,focus,auto=false,night=false,dirty=true,nav=document.querySelector('nav'),buttons=[];
 function go(i){let [,x,y,z,a,b,c]=views[i];dest=V(x,y,z);focus=V(a,b,c);if(innerWidth<innerHeight&&[1,6].includes(i))dest.multiplyScalar(innerHeight/innerWidth);buttons.forEach((e,j)=>e.classList.toggle('on',i==j));spin(false);dirty=true}
 views.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>go(i);buttons.push(b);nav.append(b)});
 function spin(v){auto=v;turn.classList.toggle('on',v);turn.textContent=v?'暂停':'环游'}
 document.getElementById('resetView').onclick=()=>go(0);turn.onclick=()=>spin(!auto);
-light.onclick=()=>{night=!night;light.textContent=night?'日景':'暮色';sun.color.set(night?0xff9a50:0xffe5c5);sun.intensity=night?.95:1.09;sun.position.y=night?10:32;ambient.intensity=night?.642:.91;ambient.color.set(night?0xa5bcdf:0xfff7ed);S.background.set(night?0xe2ad84:0xf7efdb);S.fog.color.set(night?0x98888a:0xe7e4d6);U.shade.value=night?.52:1;R.shadowMap.needsUpdate=dirty=true}
+light.onclick=()=>{night=!night;light.textContent=night?'日景':'暮色';sun.color.set(night?0xff9a50:0xffe9cc);sun.intensity=night?.95:1.09;sun.position.y=night?10:32;ambient.intensity=night?.642:.79;ambient.color.set(night?0xa5bcdf:0xecf4ff);S.background.set(night?0xe2ad84:0xf7efdb);S.fog.color.set(night?0x98888a:0xb9c9c4);S.fog.near=night?20:32;S.fog.far=night?97:118;U.shade.value=night?.52:1;R.shadowMap.needsUpdate=dirty=true}
 let ui=true;function hideUI(){ui=!ui;document.querySelectorAll('header,aside,nav,footer').forEach(e=>e.style.display=ui?'':'none')}
 clean.onclick=hideUI;onkeydown=e=>{if(e.key.toLowerCase()=='h'||e.key=='Escape'&&!ui)hideUI();if(+e.key>0&&+e.key<=views.length)go(+e.key-1)}
 function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setPixelRatio(Math.min(1.6,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.getDrawingBufferSize(U.size.value);dirty=true}
 onresize=resize;resize();go(0);C.position.copy(dest);aim.copy(focus);R.shadowMap.needsUpdate=true;
 let canvas=R.domElement,last;
-function orbit(dx,dy,k=1){dest=null;let t=new T.Spherical().setFromVector3(C.position.clone().sub(aim));t.theta-=dx*.005;t.phi=T.MathUtils.clamp(t.phi-dy*.005,.01,1.92);t.radius=T.MathUtils.clamp(t.radius*k,1,115);C.position.setFromSpherical(t).add(aim);C.position.y=Math.max(.75,C.position.y);dirty=true}
+// 近景碰撞。以小步长沿请求路径检测，保留最后安全位置。
+function blocked(p){
+let {x,y,z}=p;
+if(y<.87)return true;
+if(nearRoof(x,y,z,.34))return true;
+if(y<3.15&&(abs(z+16)<.567&&abs(x)<20.5||abs(abs(x)-20)<.56&&abs(z)<16.5||abs(z-15.5)<.57&&abs(x)>3.75&&abs(x)<20.5))return true;
+if(y<5.2&&abs(x)<8.09&&abs(z+10.5)<3.62||y<4.35&&abs(x-14.57)<3.94&&abs(z+9)<2.52)return true;
+if(y<3.8&&abs(x)<4.59&&abs(x)>.83&&abs(z-15)<2.28)return true;
+if(y<3.55&&abs(abs(x)-17.7)<1.46&&z>1.45&&z<13.19)return true;
+for(let [a,b,w,n] of [[12,5,4,2],[-14,-3,6,2]]){
+if(y<1.37&&abs(x-a)<w/2+1&&abs(z-b)<3)return true;
+if(y<4.2&&abs(abs(z-b)-2)<.65)for(let i=0;i<=n;i++)if(abs(x-a+w/2-i*w/n)<.65)return true}
+if(z>-5.32&&z<9.52&&abs(x)<1.61&&y<bridge(z)+(abs(x)>.69?1.36:.47))return true;
+return false}
+let spinSign=1;
+function safeMove(goal,pan=false){
+let start=C.position.clone(),delta=goal.clone().sub(start),n=Math.max(1,Math.ceil(delta.length()/.105)),p=V(),ok=true;
+for(let i=1;i<=n;i++){p.copy(start).addScaledVector(delta,i/n);if(blocked(p)){ok=false;break}C.position.copy(p)}
+if(pan)aim.add(C.position.clone().sub(start));dirty=true;return ok}
+function orbit(dx,dy,k=1){
+dest=null;let t=new T.Spherical().setFromVector3(C.position.clone().sub(aim));
+let steps=Math.max(1,Math.ceil(Math.max(abs(dx),abs(dy))/8));
+let phi=T.MathUtils.clamp(t.phi-dy*.005,.01,1.92),radius=T.MathUtils.clamp(t.radius*k,1,115);
+let dp=(phi-t.phi)/steps,dr=(radius-t.radius)/steps;
+for(let i=0;i<steps;i++){t.theta-=dx*.005/steps;t.phi+=dp;t.radius+=dr;
+if(!safeMove(V().setFromSpherical(t).add(aim))){if(auto)spinSign*=-1;break}}
+}
 canvas.oncontextmenu=e=>e.preventDefault();canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e;spin(false)};
 canvas.onpointerup=canvas.onpointercancel=()=>last=null;
-canvas.onpointermove=e=>{if(!last)return;let x=e.clientX-last.clientX,y=e.clientY-last.clientY;last=e;if(e.buttons==2){dest=null;let v=V(-x,y,0).applyQuaternion(C.quaternion).multiplyScalar(C.position.distanceTo(aim)/innerHeight);aim.add(v);C.position.add(v);C.position.y=Math.max(.75,C.position.y);dirty=true}else orbit(x,y)};
+canvas.onpointermove=e=>{if(!last)return;let x=e.clientX-last.clientX,y=e.clientY-last.clientY;last=e;if(e.buttons==2){dest=null;let v=V(-x,y,0).applyQuaternion(C.quaternion).multiplyScalar(C.position.distanceTo(aim)/innerHeight);safeMove(C.position.clone().add(v),true)}else orbit(x,y)};
 canvas.onwheel=e=>{e.preventDefault();orbit(0,0,Math.exp(e.deltaY*.001))};
 canvas.ondblclick=()=>{if(!ui)hideUI();else go(0)};
 let prev=0;function draw(t){requestAnimationFrame(draw);if(t-prev<(dirty||auto||dest?25:65))return;let dt=Math.min(.08,(t-prev)/1000);prev=t;
-if(dest){let k=1-Math.exp(-dt*6);C.position.lerp(dest,k);aim.lerp(focus,k);if(C.position.distanceTo(dest)+aim.distanceTo(focus)<.008){C.position.copy(dest);aim.copy(focus);dest=null}dirty=true}else if(auto)orbit(-dt*16,0);
+if(dest){let k=1-Math.exp(-dt*6);if(!safeMove(C.position.clone().lerp(dest,k))){C.position.copy(dest);aim.copy(focus)}else aim.lerp(focus,k);if(C.position.distanceTo(dest)+aim.distanceTo(focus)<.008){C.position.copy(dest);aim.copy(focus);dest=null}dirty=true}else if(auto)orbit(-dt*16*spinSign,0);
 if(dirty){C.lookAt(aim);mirror.copy(C);mirror.position.y*=-1;mirror.up.set(0,-1,0);mirror.lookAt(aim.x,-aim.y,aim.z);mirror.updateMatrixWorld();clipReflection();water.visible=false;R.setRenderTarget(rt);R.render(S,mirror);R.setRenderTarget(null);water.visible=true;dirty=false}
 U.time.value=t*.0008;R.render(S,C)}
 requestAnimationFrame(draw)

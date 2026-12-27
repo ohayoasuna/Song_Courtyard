@@ -1,0 +1,69 @@
+let instances=S.children.filter(o=>o.isInstancedMesh), M=new T.Matrix4(),total=0;
+for(let b of instances){if(!b.instanceMatrix.array.every(Number.isFinite)||!b.instanceColor.array.every(Number.isFinite))throw Error('invalid matrix');total+=b.count}
+console.log('finite',total);
+for(let [label,x,y,z,a,b,c] of views){
+let pos=V(x,y,z),dir=V(a,b,c).sub(pos).normalize(),hits=[];
+for(let o of instances){
+let geo=o.geometry;geo.computeBoundingSphere();
+let sphere=new T.Sphere(),ray=new T.Ray(pos,dir);
+let obj=new T.Mesh(geo,mat),raycast=new T.Raycaster(pos,dir,.01,100);
+for(let i=0;i<o.count;i++){
+o.getMatrixAt(i,M);sphere.copy(geo.boundingSphere).applyMatrix4(M);if(!ray.intersectsSphere(sphere))continue;
+obj.matrixWorld.copy(M);let list=[];obj.raycast(raycast,list);if(list.length)hits.push([+list[0].distance.toFixed(2),geo.type,list[0].point.toArray().map(n=>+n.toFixed(2))])}}
+console.log(label,hits.sort((a,b)=>a[0]-b[0])[0]);
+}
+for(let i of [0,12]){let z=span(i,12);console.log('abutment',z,bridge(z),inPond(0,z,1.048))}
+for(let [x,z] of [[-9.85,-4.76],[7.52,-3.28],[-13.62,5.42],[13.52,-1.87],[-6.57,9.25],[8.68,9.1]])if(inPond(x,z,1.048)) console.log('tree in water',x,z)
+for(let i=0;i<7;i++){go(i);draw(i*100+100);if(!mirror.projectionMatrix.elements.every(Number.isFinite))throw Error('mirror')}
+orbit(3,4,1.12);draw(1000);light.onclick();draw(1100);light.onclick();draw(1200);canvas.ondblclick();console.log('controls',night,auto,dest.toArray())
+
+for(let [x,z,w,d,y,label] of [[0,-10.5,15,6,5.13,'main'],[14.57,-9,6.78,4,4.33,'east'],[-14,-3,6,4,4.13,'west'],[12,5,4,4,4.03,'pond'],[0,15,8,3.6,3.74,'gate'],[17.7,7.35,.7,9.7,3.21,'r'],[-17.7,7.35,.7,9.7,3.21,'l']]){
+for(let o of instances.filter(o=>[clump,...plantMat.keys(),twig].includes(o.geometry))){let count=0,example;
+for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);let p=V().setFromMatrixPosition(M);if(abs(p.x-x)<w/2+1.45&&abs(p.z-z)<d/2+1.45&&p.y>y-.32&&p.y<y+2.24){count++;example=p.toArray()}}
+if(count)console.log(label,o.geometry.type,count,example)}}
+let paving=instances.find(o=>o.geometry===cube),bad=0;
+for(let i=0;i<paving.count;i++){paving.getMatrixAt(i,M);let p=V().setFromMatrixPosition(M);if(abs(p.y-.313)<.0001){for(let xx of [-.49,.49])for(let zz of [-.49,.49])if(inPond(p.x+xx,p.z+zz,1.048)){console.log('path edge',p.toArray());bad++;break}}}
+console.log('edges',bad);
+for(let o of instances.filter(o=>o.geometry===twig)){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);let p=V().setFromMatrixPosition(M);if(p.y<.6&&inPond(p.x,p.z,1.048))console.log('wet root',p.toArray())}}
+canvas.setPointerCapture=()=>{};
+for(let buttons of [1,2]){let old=C.position.clone();canvas.onpointerdown({clientX:2,clientY:11});canvas.onpointermove({clientX:38,clientY:34,buttons});canvas.onpointerup();if(C.position.equals(old))throw Error('drag')}
+let old=C.position.distanceTo(aim);canvas.onwheel({preventDefault(){},deltaY:-120});if(C.position.distanceTo(aim)>=old)throw Error('zoom');
+console.log('drag, pan, zoom passed')
+let n=0;for(let o of S.children)if(o.isMesh&&o.material.isMeshStandardMaterial){let s={...T.ShaderLib.standard,uniforms:{}};o.material.onBeforeCompile(s);if(s.uniforms.roofAxis){n++;if(!s.fragmentShader.includes('dot(vec3(worldP.xz,1.),roofAxis)'))throw Error('axis')}}console.log('tile shaders',n)
+function select21(i){go(i);C.position.copy(dest);aim.copy(focus);dest=null;C.lookAt(aim);if(blocked(C.position))throw Error('blocked '+i)}
+let obs=[];
+for(let o of instances){let geo=o.geometry;geo.computeBoundingSphere();let b=new T.Mesh(geo,mat);
+for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);let sphere=geo.boundingSphere.clone().applyMatrix4(M);
+if(sphere.center.distanceTo(V(8.58,2.53,4.94))<sphere.radius+10)obs.push([b,sphere,M.clone()])}}
+for(let i=0;i<7;i++)select21(i);
+for(let sign of [-1,1]){
+select21(4);let min=1e3,what;
+for(let j=0;j<=30;j++){
+if(j)orbit(sign*.5*Math.PI/180/.005,0);
+let ray=new T.Raycaster(C.position,aim.clone().sub(C.position).normalize(),.01,5);
+for(let [obj,s,m] of obs){if(!ray.ray.intersectsSphere(s))continue;
+obj.matrixWorld.copy(m);let list=[];obj.raycast(ray,list);if(list.length&&list[0].distance<min){min=list[0].distance;what=[j/2,obj.geometry.type,list[0].point.toArray()]}}}
+console.log('near 15 deg',sign,min,what,C.position.toArray())}
+for(let i=0;i<7;i++)for(let sign of [-1,1]){select21(i);for(let n=0;n<400;n++){orbit(sign*4,0);if(blocked(C.position))throw Error('orbit')}
+safeMove(V(12,2,3),true);if(blocked(C.position))throw Error('pan')}
+console.log('5600 orbit + pan safe')
+for(let o of instances.filter(o=>o.geometry===twig)){for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);let p=V().setFromMatrixPosition(M);if(p.y<.6&&abs(p.x)<1.6&&p.z<9.3&&p.z>-5)console.log('bridge root',p.toArray())}}
+console.log('leaf sprays',instances.filter(o=>plantMat.has(o.geometry)).map(o=>o.count))
+let clash={};for(let o of instances.filter(o=>plantMat.has(o.geometry)||o.geometry===twig||stones.includes(o.geometry))){
+let name=plantMat.has(o.geometry)?'spray':o.geometry===twig?'stem':'stone';
+for(let i=0;i<o.count;i++){
+o.getMatrixAt(i,M);let p=V().setFromMatrixPosition(M);
+if(Math.abs(p.x)>21||Math.abs(p.z)>21)continue;
+let pts=o.geometry.attributes.position,hit=null;
+for(let j=0;j<pts.count;j++){let {x,y,z}=V().fromBufferAttribute(pts,j).applyMatrix4(M);
+if(y>.35&&y<.98&&abs(x-12)<2.83&&abs(z-5)<2.83)hit='deck';
+if(y>.35&&y<.98&&abs(x+14)<3.83&&abs(z+3)<2.83)hit='west';
+if(z>-5&&z<9.2&&abs(x)<1.36&&y>0&&y<bridge(z)+.98)hit='bridge';
+if(y>.35&&y<.89&&abs(x-12)<2.02&&z>7.8&&z<9.25)hit='step';
+if(y>.35&&y<.86&&abs(abs(x)-17.7)<1.14&&z>1.85&&z<12.85)hit='gallery';
+if(y>.35&&y<.92&&abs(x-14.57)<4.24&&abs(z+9)<2.84)hit='east';
+if(y>.35&&y<.92&&abs(x)<8.34&&abs(z+10.5)<3.84)hit='main';
+if(hit)break;
+}
+if(hit){let k=name+' '+hit;clash[k]=(clash[k]||0)+1;if(clash[k]<=2)console.log(k,p.toArray())}
+}}console.log('junctions',clash)
