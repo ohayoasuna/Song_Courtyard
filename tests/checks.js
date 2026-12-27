@@ -67,3 +67,50 @@ if(hit)break;
 }
 if(hit){let k=name+' '+hit;clash[k]=(clash[k]||0)+1;if(clash[k]<=2)console.log(k,p.toArray())}
 }}console.log('junctions',clash)
+const assertWalk=require('node:assert/strict');
+let samples=Array.from({length:1561},(_,i)=>walkPose(i/20)[0]);
+let collisions=0;
+for(let obj of instances){
+ let g=obj.geometry;g.computeBoundingBox();
+ for(let j=0;j<obj.count;j++){
+ obj.getMatrixAt(j,M);
+ let bound=g.boundingBox.clone().applyMatrix4(M).expandByScalar(.18);
+ if(bound.min.y>3.3||bound.max.y<1.72||bound.max.x<-.25||bound.min.x>11.38||bound.max.z< -7.4||bound.min.z>22.2)continue;
+ let hit=samples.findIndex(v=>bound.containsPoint(v));
+ if(hit>=0){if(collisions<4)console.log('obstacle',hit/20,g.type,bound);collisions++}
+ }}
+console.log('path obstacles',collisions);
+assertWalk.equal(collisions,0);
+let savedPos=C.position.clone();
+beginWalk();assertWalk.ok(touring);
+draw(2000);draw(2100);assertWalk.ok(elapsed>0);
+pauseWalk.onclick();let hold=elapsed;draw(2300);assertWalk.equal(hold,elapsed);
+seek.value=40;seek.oninput();assertWalk.equal(elapsed,40);
+pace.onclick();assertWalk.equal(speeds[speedIndex],1.5);
+pauseWalk.onclick();draw(2400);assertWalk.ok(elapsed>40);
+light.onclick();assertWalk.ok(touring);light.onclick();
+updateWalk(duration);assertWalk.ok(paused);pauseWalk.onclick();assertWalk.equal(elapsed,0);assertWalk.ok(!paused);
+endWalk();assertWalk.ok(C.position.equals(savedPos));assertWalk.equal(C.fov,47);
+beginWalk();go(4);assertWalk.ok(!touring);assertWalk.ok(dest);
+console.log('FPV controls OK');
+const floors=[],unitStep=new T.Mesh(cube,mat);
+for(let obj of instances.filter(o=>o.geometry===cube))for(let i=0;i<obj.count;i++){
+ obj.getMatrixAt(i,M);let box3=cube.boundingBox.clone().applyMatrix4(M);
+ if(box3.max.y<.3||box3.min.y>1.5||box3.max.x<0||box3.min.x>11.1)continue;
+ floors.push([M.clone(),box3])
+}
+let heights=[];
+for(let p of samples){
+ // 石板间有 2 mm 接缝，用脚底前后各 2 cm 的采样点复核。
+ let hits=[],step;
+ for(let dz of [0,.02,-.02]){
+ let ray=new T.Raycaster(p.clone().add(V(0,0,dz)),V(0,-1,0),0,2.1);
+ for(let [m,bounds] of floors)if(ray.ray.intersectsBox(bounds)){unitStep.matrixWorld.copy(m);unitStep.raycast(ray,hits)}
+ step=hits.length?Math.min(...hits.map(h=>h.distance)):p.y-.31;
+ if(hits.length)break;
+ }
+ if(!hits.length&&inPond(p.x,p.z,1.048))throw Error('Unsupported over water '+p.toArray());
+ heights.push(step)
+}
+console.log('eye-to-floor range',Math.min(...heights),Math.max(...heights));
+assertWalk.ok(Math.min(...heights)>1.38&&Math.max(...heights)<1.8);
