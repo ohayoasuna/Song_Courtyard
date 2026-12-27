@@ -1,5 +1,7 @@
 # 松涧山居 · 宋式庭院
 
+[在线游览松涧山居](https://ohayoasuna.github.io/Song_Courtyard/) · GitHub Pages 随 main 分支自动更新。
+
 v2.3-rc.1 · 第一人称自由探索
 
 点击「自由探索」从山门出发。WASD 移动，按住 Shift 奔跑，空格跳跃。鼠标拖动或方向键转头，也可点击「锁定鼠标」使用鼠标直接转头。R 回山门，H 切换界面。Esc 解锁鼠标，未锁定时按 Esc 退出。
