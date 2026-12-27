@@ -138,3 +138,36 @@ look(80,-40);assertWalk.ok(player.yaw>0&&player.pitch>0);
 keyDown23('Escape');assertWalk.ok(!roaming&&C.position.equals(before23)&&C.fov===47);
 explore();beginWalk();assertWalk.ok(touring&&!roaming);endWalk();explore();go(0);assertWalk.ok(!roaming&&dest);
 console.log('Free exploration tests passed');
+
+// 多指并用与手势取消。采用真实场景和相机，模拟 Pointer Events。
+function finger(id,x,y){return {pointerType:'touch',pointerId:id,clientX:x,clientY:y,preventDefault(){}}}
+canvas.setPointerCapture=()=>{};
+explore();
+pad.onpointerdown(finger(1,60,60));pad.onpointermove(finger(1,60,58));
+assertWalk.equal(stick.f,0);
+pad.onpointermove(finger(1,60,40));assertWalk.ok(stick.f>0&&stick.f<1);
+pad.onpointermove(finger(1,60,-40));assertWalk.equal(stick.f,1);
+advance23(.5);assertWalk.ok(Math.abs(player.z-20.51)<.02);
+canvas.onpointerdown(finger(2,930,260));canvas.onpointermove(finger(2,985,221));
+assertWalk.ok(player.yaw>0&&player.pitch>0&&stick.f===1);
+runBtn.onpointerdown(finger(3,0,0));assertWalk.ok(sprint);
+jumpBtn.onpointerdown(finger(4,0,0));advance23(.2);
+assertWalk.ok(player.y>.82&&!player.land&&player.z<19.7&&player.x>.2);
+jumpBtn.onpointerup(finger(4,0,0));canvas.onpointerup(finger(2,985,221));
+assertWalk.ok(looking===null&&stick.f===1&&sprint);
+pad.onpointercancel(finger(1,0,0));assertWalk.ok(stick.f===0&&stick.x===0);
+advance23(.7);assertWalk.ok(player.land);
+runBtn.onpointerdown(finger(3,0,0));assertWalk.ok(!sprint);
+pad.onpointerdown(finger(7,60,0));canvas.onpointerdown(finger(8,780,250));onblur();
+assertWalk.ok(stick.id===null&&looking===null&&!fingers.size);
+leave();go(0);C.position.copy(dest);aim.copy(focus);dest=null;
+let oldView=C.position.clone();
+canvas.onpointerdown(finger(5,220,180));canvas.onpointermove(finger(5,235,180));
+assertWalk.ok(C.position.distanceTo(oldView)>.1);
+const priorDistance=C.position.distanceTo(aim),priorCenter=aim.clone();
+canvas.onpointerdown(finger(6,365,180));canvas.onpointermove(finger(6,410,180));
+assertWalk.ok(C.position.distanceTo(aim)<priorDistance&&aim.distanceTo(priorCenter)>.01);
+canvas.onlostpointercapture(finger(5,235,180));canvas.onpointerup(finger(6,410,180));
+assertWalk.equal(fingers.size,0);
+beginWalk();canvas.onpointerdown(finger(1,520,200));assertWalk.equal(fingers.size,0);endWalk();
+console.log('Touch controls OK');

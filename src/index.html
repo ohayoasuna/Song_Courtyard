@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>松涧山居 · 宋式庭院 V2.3</title>
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>松涧山居 · 宋式庭院 V2.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;color:#302e24;font-family:STSong,SimSun,serif}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header{position:fixed;top:5%;left:4%;writing-mode:vertical-rl;text-shadow:0 0 9px #fff,0 0 24px #fff;pointer-events:none}b{font-size:clamp(25px,3vw,44px);letter-spacing:.18em;font-weight:500}small{letter-spacing:5px;margin:4px 9px;font-size:14px}i{background:#9a392b;color:#fff7da;font:14px SimSun;padding:5px 2px;letter-spacing:2px;text-shadow:none;align-self:start}nav,aside{position:fixed;display:flex;background:#faf6e9eb;border:1px solid #fff8;box-shadow:0 5px 25px #17191026;padding:5px;border-radius:5px}nav{bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center}aside{right:3%;top:5%}button{font:16px SimSun,serif;padding:11px 18px;color:inherit;border:0;background:none;cursor:pointer;border-radius:3px}button:hover{background:#dedaca}button.on{background:#364d43;color:#fff8df}footer{position:fixed;bottom:1.6%;width:100%;text-align:center;color:white;text-shadow:0 1px 4px #000;font:12px sans-serif;letter-spacing:2px;pointer-events:none}@media(max-width:760px){button{font-size:14px;padding:9px}footer{letter-spacing:0}}
 
@@ -13,7 +13,33 @@
 #hud:not([hidden]){position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#182b26e8;color:#fff8e4;display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid #fff3;box-shadow:0 6px 24px #121b1933;border-radius:6px;padding:8px 12px;width:max-content;max-width:96vw;flex-wrap:wrap;font:14px system-ui}
 #motion{color:#ebce92;font:18px SimSun,serif}#hud button{font-size:14px;background:#ffffff18;padding:9px 12px}#hud #leave{background:#f5ebcf;color:#273932}
 .roaming canvas{cursor:move}@media(max-width:620px){aside{flex-wrap:wrap;max-width:91vw}#hud{gap:7px;font-size:12px}}
-</style><header><b>松涧山居</b><small>宋式庭院 · 秋日 Ⅱ.Ⅲ</small><i>山水</i></header><section id="hud" hidden><span id="motion">驻足</span><span>WASD 移动　Shift 奔跑　空格 跳跃　拖动或方向键转头　R 回山门</span><button id="lockMouse">锁定鼠标</button><button id="leave">退出探索</button></section><aside><button id="explore">自由探索</button><button id="walk">一键游览</button><button id="resetView">复位</button><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><section id="journey" hidden aria-label="第一人称游览"><span id="spot"></span><input type="range" id="seek" aria-label="游览进度" min="0" max="78" step="0.01" value="0"><span id="clock"></span><button id="pauseWalk">暂停</button><button id="pace">1×</button><button id="endWalk">退出</button></section><footer>形制示意　·　拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</footer>
+</style><style>
+#mobilePad,#restoreUI,.touchHelp{display:none}
+.touchUI{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--top:max(10px,env(safe-area-inset-top));--foot:max(18px,env(safe-area-inset-bottom));--left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right))}
+.touchUI button{touch-action:manipulation;min-height:42px;font:14px system-ui;padding:9px 10px}
+.touchUI aside{top:var(--top);right:var(--right);max-width:calc(100vw - var(--left) - var(--right));justify-content:center;flex-wrap:wrap}
+.touchUI nav{bottom:calc(var(--foot) + 28px);max-width:calc(100vw - var(--left) - var(--right))}
+.touchUI header{top:calc(var(--top) + 68px);left:var(--left)}
+.touchUI footer{bottom:var(--foot);letter-spacing:0}
+.touchUI .deskHelp,.touchUI #lockMouse{display:none}
+.touchUI .touchHelp{display:inline}
+.touchUI #journey:not([hidden]){bottom:var(--foot);width:min(670px,calc(100vw - var(--left) - var(--right)))}
+.touchUI #seek{height:30px;touch-action:none}
+.touchUI.roaming #hud:not([hidden]){top:var(--top);left:var(--left);bottom:auto;transform:none;gap:8px;padding:4px 6px}
+.touchUI #motion{font-size:15px}
+.touchUI.roaming #mobilePad{display:block;position:fixed;inset:0;pointer-events:none;--size:clamp(108px,31vmin,154px)}
+#pad,#mobilePad button{position:absolute;pointer-events:auto;touch-action:none;bottom:calc(var(--foot) + 12px);border-radius:50%;border:1.5px solid #fffee1ae;background:#152e29a8;color:#fffbe6;box-shadow:0 3px 18px #101c193b}
+#pad{width:var(--size);height:var(--size);left:calc(var(--left) + 8px);background:radial-gradient(circle,#1d312e91 0 41%,#fff8d95e 42% 43%,#1d312e85 44%)}
+#nub{position:absolute;left:50%;top:50%;width:37%;height:37%;transform:translate(-50%,-50%);border-radius:50%;background:#f8efd9e8;box-shadow:0 2px 10px #0005;pointer-events:none}
+#mobilePad button{padding:0;font:600 15px system-ui}
+#mobilePad #jumpBtn{width:76px;height:76px;right:calc(var(--right) + 6px)}
+#mobilePad #runBtn{width:62px;height:62px;right:calc(var(--right) + 86px);bottom:calc(var(--foot) + 58px);font-size:14px}
+#mobilePad button.on{background:#9a4228ed;border-color:#ffdfa5}
+.touchUI.minimal #restoreUI{display:block;position:fixed;right:var(--right);top:var(--top);background:#152e2999;color:white}
+.touchUI.minimal #mobilePad{display:none}
+@media(max-width:430px){.touchUI aside button,.touchUI nav button{padding:8px 6px;font-size:13px}.touchUI #hud .touchHelp{display:none}.touchUI header{top:calc(var(--top) + 105px)}}
+@media(max-height:490px){.touchUI header{display:none}.touchUI #hud .touchHelp{display:none}.touchUI nav button{padding:6px 8px}}
+</style><div id="mobilePad"><div id="pad" aria-label="移动摇杆"><div id="nub"></div></div><button id="runBtn" aria-pressed="false">奔跑</button><button id="jumpBtn">跳跃</button></div><button id="restoreUI">显示界面</button><header><b>松涧山居</b><small>宋式庭院 · 秋日 Ⅱ.Ⅳ</small><i>山水</i></header><section id="hud" hidden><span id="motion">驻足</span><span class="touchHelp">左侧移动　右侧滑动转头</span><span class="deskHelp">WASD 移动　Shift 奔跑　空格 跳跃　拖动或方向键转头　R 回山门</span><button id="lockMouse">锁定鼠标</button><button id="leave">退出探索</button></section><aside><button id="explore">自由探索</button><button id="walk">一键游览</button><button id="resetView">复位</button><button id="turn">环游</button><button id="light">暮色</button><button id="clean">净览</button></aside><nav></nav><section id="journey" hidden aria-label="第一人称游览"><span id="spot"></span><input type="range" id="seek" aria-label="游览进度" min="0" max="78" step="0.01" value="0"><span id="clock"></span><button id="pauseWalk">暂停</button><button id="pace">1×</button><button id="endWalk">退出</button></section><footer>形制示意　·　<span class="deskHelp">拖动旋转　滚轮缩放　右键平移　H 隐藏 / 显示界面</span><span class="touchHelp">单指旋转　双指缩放 / 平移</span></footer>
 <script>THREELIB</script><script>
 const T=THREE,S=new T.Scene,C=new T.PerspectiveCamera(47,1,.08,260),R=new T.WebGLRenderer({antialias:true}),V=(...a)=>new T.Vector3(...a),pi=Math.PI,{cos,sin,abs}=Math;
 document.body.append(R.domElement);R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
@@ -292,7 +318,7 @@ abs(x-14.57)<4.35&&abs(z+9)<2.94||abs(x)<8.46&&abs(z+10.5)<3.94||
 abs(x)<1.56&&z>-5&&z<9.2)return true}
 return false}
 for(let [g,list] of batch){list=list.filter(([m])=>!trimUnderstory(g,m));let b=new T.InstancedMesh(g,plantMat.get(g)||(stones.includes(g)?mineral:mat),list.length);list.forEach(([m,c],i)=>{b.setMatrixAt(i,m);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=true;if(plantMat.has(g)){b.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:b.material.map,alphaTest:.28,side:T.DoubleSide})}S.add(b)}batch.clear();
-let rt=new T.WebGLRenderTarget(1152,720),mirror=C.clone(),U={tex:{value:rt.texture},time:{value:0},size:{value:new T.Vector2()},shade:{value:1},ripples:{value:noiseMap}};
+let rt=new T.WebGLRenderTarget(...(globalThis.matchMedia?.('(pointer:coarse)').matches?[640,400]:[1152,720])),mirror=C.clone(),U={tex:{value:rt.texture},time:{value:0},size:{value:new T.Vector2()},shade:{value:1},ripples:{value:noiseMap}};
 let sky=new T.Mesh(new T.SphereGeometry(184,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{lightness:U.shade},vertexShader:`varying float alt;void main(){alt=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float alt;uniform float lightness;void main(){float k=smoothstep(-.05,.57,abs(alt));vec3 day=mix(vec3(.62,.713,.703),vec3(.204,.369,.454),k);vec3 dusk=mix(vec3(.75,.385,.19),vec3(.092,.146,.219),k);gl_FragColor=vec4(mix(dusk,day,smoothstep(.52,1.,lightness)),1.);
 #include <encodings_fragment>
 }`}));
@@ -360,7 +386,7 @@ function updateWalk(t){
  if(elapsed>=duration)paused=true;
  pauseWalk.textContent=elapsed>=duration?'重播':paused?'继续':'暂停';
 }
-function beginWalk(){leave();
+function beginWalk(){clearKeys();leave();
  if(touring)return;
  returnView=[C.position.clone(),aim.clone(),C.fov,buttons.findIndex(b=>b.classList.contains('on'))];
  spin(false);dest=null;last=null;touring=true;paused=false;
@@ -410,7 +436,66 @@ function pose(){
  let {x,eye,z,yaw,pitch}=player;
  C.position.set(x,eye,z);aim.copy(C.position).add(V(sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch)));dirty=true
 }
-function clearKeys(){keys.clear();last=null}
+// V2.4 触屏：各指针独立捕获，摇杆与视线互不抢占。
+const pad=byId('pad'),nub=byId('nub'),runBtn=byId('runBtn'),jumpBtn=byId('jumpBtn');
+const fingers=new Map(),stick={id:null,x:0,f:0};
+let looking=null,sprint=false;
+function useTouch(){document.body.classList.toggle('touchUI',true)}
+if(globalThis.matchMedia?.('(pointer:coarse)').matches)useTouch();
+document.addEventListener?.('pointerdown',e=>{if(e.pointerType==='touch')useTouch()},{capture:true});
+function setSprint(on){
+ sprint=on;runBtn.classList.toggle('on',on);runBtn.setAttribute('aria-pressed',String(on));
+ runBtn.textContent=on?'奔跑中':'奔跑'
+}
+function resetStick(){
+ stick.id=null;stick.x=stick.f=0;nub.style.transform='translate(-50%,-50%)'
+}
+function stopTouch(){
+ resetStick();looking=null;fingers.clear();setSprint(false);jumpBtn.classList.toggle('on',false)
+}
+function movePad(e){
+ if(stick.id!==e.pointerId)return;
+ const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
+ const d=Math.hypot(dx,dy),radius=b.width*.32,unit=Math.max(.001,d);
+ const power=T.MathUtils.clamp((d/radius-.10)/.90,0,1);
+ stick.x=dx/unit*power;stick.f=-dy/unit*power;
+ nub.style.transform='translate(-50%,-50%) translate('+(dx/unit*Math.min(d,radius))+'px,'+(dy/unit*Math.min(d,radius))+'px)'
+}
+pad.onpointerdown=e=>{
+ if(!roaming||stick.id!==null)return;
+ e.preventDefault();stick.id=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e)
+};
+pad.onpointermove=movePad;
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(stick.id===e.pointerId)resetStick()};
+runBtn.onpointerdown=e=>{if(roaming){e.preventDefault();setSprint(!sprint)}};
+jumpBtn.onpointerdown=e=>{if(roaming){e.preventDefault();jumpBtn.setPointerCapture(e.pointerId);jumpBtn.classList.toggle('on',true);jump()}};
+jumpBtn.onpointercancel=jumpBtn.onlostpointercapture=jumpBtn.onpointerup=()=>jumpBtn.classList.toggle('on',false);
+for(let btn of [runBtn,jumpBtn])btn.onclick=e=>{if(!e.detail&&roaming){if(btn===runBtn)setSprint(!sprint);else jump()}};
+byId('restoreUI').onclick=()=>{if(!ui)hideUI()};
+function touchStart(e){
+ e.preventDefault();if(touring)return;
+ if(roaming){
+  if(e.clientX<innerWidth*.45||looking!==null)return;
+  looking=e.pointerId
+ }else if(fingers.size>=2)return;
+ canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);spin(false)
+}
+function touchMove(e){
+ const old=fingers.get(e.pointerId);if(!old)return;
+ let x=e.clientX,y=e.clientY,dx=x-old[0],dy=y-old[1];
+ fingers.set(e.pointerId,[x,y]);
+ if(roaming){if(looking===e.pointerId)look(dx*1.85,dy*1.85);return}
+ if(touring)return;
+ if(fingers.size===1){orbit(dx,dy);return}
+ let [a,b]=[...fingers.entries()].find(([id])=>id!==e.pointerId)[1];
+ let before=Math.hypot(old[0]-a,old[1]-b),after=Math.hypot(x-a,y-b);
+ if(Math.min(before,after)<12)return;
+ orbit(0,0,before/after);
+ C.lookAt(aim);
+ safeMove(V(-dx,dy,0).applyQuaternion(C.quaternion).multiplyScalar(.5*C.position.distanceTo(aim)/innerHeight),true)
+}
+function touchEnd(e){fingers.delete(e.pointerId);if(e.pointerId===looking)looking=null}
+function clearKeys(){keys.clear();last=null;stopTouch()}
 function spawn(){
  clearKeys();Object.assign(player,{x:0,z:21.4,y:.352,vy:0,yaw:0,pitch:.025,land:true,eye:1.942});pose()
 }
@@ -442,8 +527,8 @@ function axisMove(dx,dz){
  else if(p.y>level)p.land=false
 }
 function roamStep(dt){
- let p=player,key=k=>Number(keys.has(k)),fast=key('ShiftLeft')||key('ShiftRight');
- let f=key('KeyW')-key('KeyS'),s=key('KeyD')-key('KeyA'),l=Math.hypot(f,s);
+ let p=player,key=k=>Number(keys.has(k)),fast=sprint||key('ShiftLeft')||key('ShiftRight');
+ let f=key('KeyW')-key('KeyS')+stick.f,s=key('KeyD')-key('KeyA')+stick.x,l=Math.hypot(f,s);
  let n=Math.max(1,Math.ceil(dt*120)),t=dt/n,v=t*(fast?4.65:1.78)/Math.max(1,l);
  for(let i=0;i<n;i++){
   p.yaw+=(key('ArrowRight')-key('ArrowLeft'))*t*1.75;
@@ -475,16 +560,17 @@ function roamKeys(e){
  if(!/^(Key[WASD]|Arrow(Up|Right|Down|Left)|Shift(Left|Right)|Space)$/.test(e.code))return false;
  e.preventDefault();keys.add(e.code);if(e.code==='Space'&&!e.repeat)jump();return true
 }
-function go(i){leave(false);endWalk(false);let [,x,y,z,a,b,c]=views[i];dest=V(x,y,z);focus=V(a,b,c);if(innerWidth<innerHeight&&[1,6].includes(i))dest.multiplyScalar(innerHeight/innerWidth);buttons.forEach((e,j)=>e.classList.toggle('on',i==j));spin(false);dirty=true}
+function go(i){clearKeys();leave(false);endWalk(false);let [,x,y,z,a,b,c]=views[i];dest=V(x,y,z);focus=V(a,b,c);if(innerWidth<innerHeight&&[1,6].includes(i))dest.multiplyScalar(innerHeight/innerWidth);buttons.forEach((e,j)=>e.classList.toggle('on',i==j));spin(false);dirty=true}
 views.forEach(([s],i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>go(i);buttons.push(b);nav.append(b)});
 function spin(v){auto=v;turn.classList.toggle('on',v);turn.textContent=v?'暂停':'环游'}
 document.getElementById('resetView').onclick=()=>roaming?spawn():go(0);turn.onclick=()=>spin(!auto);
 light.onclick=()=>{night=!night;light.textContent=night?'日景':'暮色';sun.color.set(night?0xff9a50:0xffe9cc);sun.intensity=night?.95:1.09;sun.position.y=night?10:32;ambient.intensity=night?.642:.79;ambient.color.set(night?0xa5bcdf:0xecf4ff);S.background.set(night?0xe2ad84:0xf7efdb);S.fog.color.set(night?0x98888a:0xb9c9c4);S.fog.near=night?20:32;S.fog.far=night?97:118;U.shade.value=night?.52:1;R.shadowMap.needsUpdate=dirty=true}
-let ui=true;function hideUI(){ui=!ui;document.querySelectorAll('header,aside,nav,footer,#journey,#hud').forEach(e=>e.style.display=ui?'':'none')}
-clean.onclick=hideUI;onkeydown=e=>{if(roaming&&roamKeys(e))return;if(touring&&e.key==='Escape'){endWalk();if(!ui)hideUI();return}if(touring&&e.code==='Space'){e.preventDefault();if(!e.repeat)pauseWalk.onclick();return}if(e.key.toLowerCase()=='h'||e.key=='Escape'&&!ui)hideUI();if(+e.key>0&&+e.key<=views.length)go(+e.key-1)}
-function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setPixelRatio(Math.min(1.6,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.getDrawingBufferSize(U.size.value);dirty=true}
-onresize=resize;resize();go(0);C.position.copy(dest);aim.copy(focus);R.shadowMap.needsUpdate=true;
 let canvas=R.domElement,last;
+let ui=true;function hideUI(){clearKeys();ui=!ui;document.body.classList.toggle('minimal',!ui);document.querySelectorAll('header,aside,nav,footer,#journey,#hud').forEach(e=>e.style.display=ui?'':'none')}
+clean.onclick=hideUI;onkeydown=e=>{if(roaming&&roamKeys(e))return;if(touring&&e.key==='Escape'){endWalk();if(!ui)hideUI();return}if(touring&&e.code==='Space'){e.preventDefault();if(!e.repeat)pauseWalk.onclick();return}if(e.key.toLowerCase()=='h'||e.key=='Escape'&&!ui)hideUI();if(+e.key>0&&+e.key<=views.length)go(+e.key-1)}
+function resize(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setPixelRatio(Math.min(globalThis.matchMedia?.('(pointer:coarse)').matches?1.2:1.6,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.getDrawingBufferSize(U.size.value);dirty=true}
+onresize=()=>{clearKeys();resize()};resize();go(0);C.position.copy(dest);aim.copy(focus);R.shadowMap.needsUpdate=true;
+
 // 近景碰撞。以小步长沿请求路径检测，保留最后安全位置。
 function blocked(p){
 let {x,y,z}=p;
@@ -512,11 +598,11 @@ let dp=(phi-t.phi)/steps,dr=(radius-t.radius)/steps;
 for(let i=0;i<steps;i++){t.theta-=dx*.005/steps;t.phi+=dp;t.radius+=dr;
 if(!safeMove(V().setFromSpherical(t).add(aim))){if(auto)spinSign*=-1;break}}
 }
-canvas.oncontextmenu=e=>e.preventDefault();canvas.onpointerdown=e=>{if(touring||document.pointerLockElement===canvas)return;canvas.setPointerCapture(e.pointerId);last=e;spin(false)};
-canvas.onpointerup=canvas.onpointercancel=()=>last=null;
-canvas.onpointermove=e=>{if(!last)return;let x=e.clientX-last.clientX,y=e.clientY-last.clientY;last=e;if(roaming){look(x,y);return}if(e.buttons==2){dest=null;let v=V(-x,y,0).applyQuaternion(C.quaternion).multiplyScalar(C.position.distanceTo(aim)/innerHeight);safeMove(C.position.clone().add(v),true)}else orbit(x,y)};
+canvas.oncontextmenu=e=>e.preventDefault();canvas.onpointerdown=e=>{if(e.pointerType==='touch'){useTouch();touchStart(e);return}if(touring||document.pointerLockElement===canvas)return;canvas.setPointerCapture(e.pointerId);last=e;spin(false)};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e?.pointerType==='touch')touchEnd(e);else last=null};
+canvas.onpointermove=e=>{if(e.pointerType==='touch'){touchMove(e);return}if(!last)return;let x=e.clientX-last.clientX,y=e.clientY-last.clientY;last=e;if(roaming){look(x,y);return}if(e.buttons==2){dest=null;let v=V(-x,y,0).applyQuaternion(C.quaternion).multiplyScalar(C.position.distanceTo(aim)/innerHeight);safeMove(C.position.clone().add(v),true)}else orbit(x,y)};
 canvas.onwheel=e=>{e.preventDefault();if(touring||roaming)return;orbit(0,0,Math.exp(e.deltaY*.001))};
-canvas.ondblclick=()=>{if(roaming)return;if(!ui)hideUI();else go(0)};
+canvas.ondblclick=e=>{if(roaming||e?.pointerType==='touch'||e?.sourceCapabilities?.firesTouchEvents)return;if(!ui)hideUI();else go(0)};
 let prev=0;function draw(t){requestAnimationFrame(draw);if(t-prev<(dirty||roaming||auto||dest||(touring&&!paused)?25:65))return;let dt=Math.min(.08,(t-prev)/1000);prev=t;
 if(roaming)roamStep(dt);if(touring&&!paused)updateWalk(elapsed+Math.min((t-(draw.walkTime??t))/1000,.25)*speeds[speedIndex]);draw.walkTime=t;
 if(dest){let k=1-Math.exp(-dt*6);if(!safeMove(C.position.clone().lerp(dest,k))){C.position.copy(dest);aim.copy(focus)}else aim.lerp(focus,k);if(C.position.distanceTo(dest)+aim.distanceTo(focus)<.008){C.position.copy(dest);aim.copy(focus);dest=null}dirty=true}else if(auto)orbit(-dt*16*spinSign,0);
