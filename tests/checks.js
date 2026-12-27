@@ -114,3 +114,27 @@ for(let p of samples){
 }
 console.log('eye-to-floor range',Math.min(...heights),Math.max(...heights));
 assertWalk.ok(Math.min(...heights)>1.38&&Math.max(...heights)<1.8);
+// 自由探索回归
+const keyDown23=code=>onkeydown({code,key:code,preventDefault(){}}),up23=code=>onkeyup({code});
+function advance23(time){for(let j=0;j<Math.round(time*60);j++)roamStep(1/60)}
+function place23(x,z){spawn();Object.assign(player,{x,z,y:terrain(x,z),eye:terrain(x,z)+1.59})}
+let before23=C.position.clone();
+explore();assertWalk.ok(roaming&&!touring);
+keyDown23('KeyW');advance23(1);assertWalk.ok(Math.abs(player.z-19.62)<.01);
+keyDown23('ShiftLeft');advance23(1);assertWalk.ok(Math.abs(player.z-14.97)<.01);
+advance23(2.75);assertWalk.ok(player.y>1.43);
+advance23(3);assertWalk.ok(player.z< -7.4&&player.z> -7.85&&player.y===.88);
+console.log('gate, bridge, stairs',player.z,player.y);
+place23(0,2.1);keyDown23('KeyD');keyDown23('ShiftLeft');jump();advance23(1);assertWalk.ok(player.x>.7&&player.x<.78&&player.land);
+spawn();keyDown23('Space');advance23(.28);let vy23=player.vy;up23('Space');keyDown23('Space');assertWalk.equal(player.vy,vy23);
+assertWalk.ok(player.y>.9);advance23(.6);assertWalk.ok(player.land&&player.y===.352);
+place23(0,16.8);jump();advance23(.2);assertWalk.ok(player.eye<2.56);advance23(.8);assertWalk.ok(player.land);
+place23(4,11.52);keyDown23('KeyW');keyDown23('ShiftLeft');advance23(2);assertWalk.ok(!inPond(player.x,player.z,1.08)&&player.z<10.9);
+place23(11.08,11.44);keyDown23('KeyW');advance23(3.5);assertWalk.equal(player.y,.88);
+place23(17.7,14);keyDown23('KeyW');advance23(3);assertWalk.equal(player.y,.67);
+keyDown23('KeyR');assertWalk.equal(player.z,21.4);
+keyDown23('KeyW');onblur();assertWalk.equal(keys.size,0);
+look(80,-40);assertWalk.ok(player.yaw>0&&player.pitch>0);
+keyDown23('Escape');assertWalk.ok(!roaming&&C.position.equals(before23)&&C.fov===47);
+explore();beginWalk();assertWalk.ok(touring&&!roaming);endWalk();explore();go(0);assertWalk.ok(!roaming&&dest);
+console.log('Free exploration tests passed');
